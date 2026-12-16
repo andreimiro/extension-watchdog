@@ -33,19 +33,19 @@ const { model } = Astro.props;
 >
   <article>
     <h1>{model.title}</h1>
-    <p><time>{model.date}</time></p>
-    <p data-quote>{model.summary}</p>
+    <p class="dateline"><time>{model.date}</time></p>
+    <blockquote class="summary" data-quote>{model.summary}</blockquote>
 
-    <section>
-      <h2>How to check if you are affected</h2>
+    <section aria-labelledby="check-heading">
+      <h2 id="check-heading">How to check if you are affected</h2>
       {INCIDENT_STEPS.map((step) => (
         <p>{step}</p>
       ))}
     </section>
 
-    <section>
-      <h2>Extensions named in this incident</h2>
-      <ul>
+    <section aria-labelledby="affected-heading">
+      <h2 id="affected-heading">Extensions named in this incident</h2>
+      <ul class="named">
         {model.affected.map((extension) => (
           <li>
             {extension.path ? <a href={extension.path}>{extension.name}</a> : extension.name}
@@ -54,13 +54,41 @@ const { model } = Astro.props;
       </ul>
     </section>
 
-    <section>
-      <h2>Sources</h2>
-      <ul>
+    <section aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Sources</h2>
+      <ul class="sources">
         {model.sourceUrls.map((url) => (
           <li><a href={url} rel="nofollow">{url}</a></li>
         ))}
       </ul>
     </section>
   </article>
+
+  <style>
+    .dateline { color: var(--fog); margin-top: 0.9rem; }
+    .summary {
+      margin: 1.5rem 0 0;
+      padding: 0.25rem 0 0.25rem 1.35rem;
+      border-left: 3px solid var(--beacon);
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      line-height: 1.55;
+      max-width: 40rem;
+    }
+    .named, .sources {
+      list-style: none;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      max-width: 44rem;
+    }
+    .named li { padding: 0.45rem 0; border-top: 1px solid var(--line); }
+    .named li:first-child { border-top: 0; }
+    .sources li {
+      padding: 0.45rem 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.95rem;
+      overflow-wrap: anywhere;
+    }
+    .sources li:first-child { border-top: 0; }
+  </style>
 </Base>

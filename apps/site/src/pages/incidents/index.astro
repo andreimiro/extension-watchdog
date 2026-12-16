@@ -24,13 +24,35 @@ const lastUpdated = data.feed.generatedAt.slice(0, 10);
 >
   <article>
     <h1>Extension incidents</h1>
-    <ul>
+    <ul class="ledger">
       {incidents.map((incident) => (
         <li>
-          <time>{incident.date}</time>{' '}
+          <time>{incident.date}</time>
           <a href={incident.path}>{incident.title}</a>
         </li>
       ))}
     </ul>
   </article>
+
+  <style>
+    .ledger {
+      list-style: none;
+      margin: 1.75rem 0 0;
+      padding: 0;
+      max-width: 48rem;
+    }
+    .ledger li {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 0 1.25rem;
+      padding: 0.7rem 0;
+      border-top: 1px solid var(--line);
+      align-items: baseline;
+    }
+    .ledger time { color: var(--fog); font-size: 0.92rem; }
+
+    @media (max-width: 40rem) {
+      .ledger li { grid-template-columns: 1fr; }
+    }
+  </style>
 </Base>

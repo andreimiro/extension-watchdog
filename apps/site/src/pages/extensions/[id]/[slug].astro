@@ -39,63 +39,68 @@ const rating =
 >
   <article>
     <h1>{model.title}</h1>
-    <p>{model.description}</p>
+    <p class="lead">{model.description}</p>
 
-    <section>
-      <h2>Facts</h2>
-      <dl>
-        <dt>Publisher</dt>
-        <dd>
-          {model.publisher.name}
-          {model.publisher.verified && <span> (verified publisher)</span>}
-          {model.publisher.website && (
-            <span>
-              {' '}(<a href={model.publisher.website} rel="nofollow">website</a>)</span>
+    <section aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Facts</h2>
+      <div class="register">
+        <dl>
+          <dt>Publisher</dt>
+          <dd>
+            {model.publisher.name}
+            {model.publisher.verified && <span class="tag">Verified publisher</span>}
+            {model.publisher.website && (
+              <span>
+                {' '}(<a href={model.publisher.website} rel="nofollow">website</a>)
+              </span>
             )}
-          )}
-        </dd>
-        <dt>Users</dt>
-        <dd>{model.users === null ? 'Unknown' : model.users.toLocaleString('en-US')}</dd>
-        <dt>Rating</dt>
-        <dd>{rating}</dd>
-        <dt>Last version seen</dt>
-        <dd>{model.version ?? 'Unknown'}</dd>
-        <dt>Last checked</dt>
-        <dd><time>{model.lastChecked}</time></dd>
-        <dt>Store listing</dt>
-        <dd>
-          {model.listed
-            ? 'Listed on the Chrome Web Store'
-            : 'No longer listed on the Chrome Web Store'}
-        </dd>
-      </dl>
+          </dd>
+          <dt>Users</dt>
+          <dd>{model.users === null ? 'Unknown' : model.users.toLocaleString('en-US')}</dd>
+          <dt>Rating</dt>
+          <dd>{rating}</dd>
+          <dt>Last version seen</dt>
+          <dd>{model.version ?? 'Unknown'}</dd>
+          <dt>Last checked</dt>
+          <dd><time>{model.lastChecked}</time></dd>
+          <dt>Store listing</dt>
+          <dd class={model.listed ? '' : 'gone'}>
+            {model.listed
+              ? 'Listed on the Chrome Web Store'
+              : 'No longer listed on the Chrome Web Store'}
+          </dd>
+        </dl>
+      </div>
     </section>
 
-    <section>
-      <h2>Timeline</h2>
-      <ol>
+    <section aria-labelledby="timeline-heading">
+      <h2 id="timeline-heading">Timeline</h2>
+      <ol class="timeline">
         {model.timeline.map((item) => (
-          <li><time>{item.date}</time> {item.text}</li>
+          <li>
+            <time>{item.date}</time>
+            <span>{item.text}</span>
+          </li>
         ))}
       </ol>
     </section>
 
-    <section>
-      <h2>What it can access</h2>
-      <ul>
+    <section aria-labelledby="access-heading">
+      <h2 id="access-heading">What it can access</h2>
+      <ul class="permissions">
         {model.permissions.map((permission) => (
           <li>
             <code>{permission.name}</code>
-            {permission.flag && <span class="flag">{FLAG_LABELS[permission.flag]}</span>}
+            {permission.flag && <span class={`flag ${permission.flag}`}>{FLAG_LABELS[permission.flag]}</span>}
           </li>
         ))}
       </ul>
     </section>
 
     {model.incidents.length > 0 && (
-      <section>
-        <h2>Incidents</h2>
-        <ul>
+      <section aria-labelledby="incidents-heading">
+        <h2 id="incidents-heading">Incidents</h2>
+        <ul class="incidents">
           {model.incidents.map((incident) => (
             <li>
               <a href={incident.path}><span data-quote>{incident.title}</span></a>
@@ -108,4 +113,119 @@ const rating =
     <p class="cta"><a href={storeListingUrl()}>{CTA_TEXT}</a></p>
     <p class="correction">{CORRECTION_NOTICE.replace('{SUPPORT_EMAIL}', supportEmail())}</p>
   </article>
+
+  <style>
+    .lead { font-size: 1.12rem; margin-top: 1rem; }
+
+    .register {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      max-width: 44rem;
+      margin-top: 1.25rem;
+    }
+    .register dl {
+      display: grid;
+      grid-template-columns: 11rem 1fr;
+      gap: 0.45rem 1.5rem;
+      margin: 0;
+    }
+    .register dt { color: var(--fog); font-size: 0.92rem; }
+    .register dd { margin: 0; }
+    .register dd.gone { color: var(--ember); font-weight: 600; }
+    .tag {
+      display: inline-block;
+      margin-left: 0.6rem;
+      padding: 0.05rem 0.5rem;
+      background: var(--porcelain);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--fog);
+      vertical-align: 1px;
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      max-width: 44rem;
+      border-left: 2px solid var(--line);
+    }
+    .timeline li {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 0 1.25rem;
+      padding: 0.55rem 0 0.55rem 1.25rem;
+      position: relative;
+    }
+    .timeline li::before {
+      content: '';
+      position: absolute;
+      left: -0.31rem;
+      top: 1.05rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--beacon);
+      border: 2px solid var(--porcelain);
+    }
+    .timeline time { color: var(--fog); font-size: 0.92rem; padding-top: 0.1rem; }
+
+    .permissions {
+      list-style: none;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      max-width: 44rem;
+    }
+    .permissions li {
+      padding: 0.55rem 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .permissions li:first-child { border-top: 0; }
+    .flag {
+      display: inline-block;
+      padding: 0.05rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .flag.broad { background: var(--beacon-soft); color: var(--beacon); }
+    .flag.sensitive { background: var(--ember-soft); color: var(--ember); }
+
+    .incidents {
+      list-style: none;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      max-width: 44rem;
+    }
+    .incidents li { padding: 0.45rem 0; border-top: 1px solid var(--line); }
+    .incidents li:first-child { border-top: 0; }
+
+    .cta a {
+      display: inline-block;
+      margin-top: 2.5rem;
+      padding: 0.7rem 1.35rem;
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+    .cta a:hover { background: var(--keel); text-decoration: none; }
+
+    .correction { color: var(--fog); font-size: 0.92rem; margin-top: 1.25rem; }
+
+    @media (max-width: 40rem) {
+      .register dl { grid-template-columns: 1fr; gap: 0.1rem 0; }
+      .register dt { margin-top: 0.6rem; }
+      .register dt:first-child { margin-top: 0; }
+      .timeline li { grid-template-columns: 1fr; gap: 0.1rem 0; }
+    }
+  </style>
 </Base>

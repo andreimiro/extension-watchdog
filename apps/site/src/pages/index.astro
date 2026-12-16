@@ -12,19 +12,62 @@ const today = new Date().toISOString().slice(0, 10);
   dateModified={today}
 >
   <article>
-    <h1>Know when an installed extension changes</h1>
-    <p>
-      Extensions get sold, hijacked or copied, and the buyer inherits the users, the reviews and
-      automatic updates. Extension Watchdog alerts you when an extension you have installed changes
-      owner, gains permissions, gets much worse reviews, or disappears from the Chrome Web Store.
-      Free for individuals, forever.
-    </p>
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Know when an installed extension changes</h1>
+        <p class="lead">
+          Extensions get sold, hijacked or copied, and the buyer inherits the users, the reviews and
+          automatic updates. Extension Watchdog alerts you when an extension you have installed changes
+          owner, gains permissions, gets much worse reviews, or disappears from the Chrome Web Store.
+        </p>
+        <p class="cta"><a href={storeListingUrl()}>Install Extension Watchdog</a></p>
+        <p class="fine">Free for individuals, forever. No account, no telemetry.</p>
+      </div>
+
+      <aside class="alert" aria-label="Example alert">
+        <p class="alert-kicker">Example alert</p>
+        <div class="alert-card">
+          <p class="alert-title"><span class="dot" aria-hidden="true"></span>Tab Tidy</p>
+          <p class="alert-body">
+            The listed publisher changed from "Jane Dev" to "New Owner LLC".
+          </p>
+          <p class="alert-date">Observed 2026-11-20</p>
+        </div>
+      </aside>
+    </div>
 
     <section>
-      <h2>Why Chrome asks for "Manage your apps, extensions, and themes"</h2>
-      <p>
-        Chrome shows "Manage your apps, extensions, and themes" because Watchdog needs to read which extensions you have. It never changes them unless you click Disable.
-      </p>
+      <h2>What it watches</h2>
+      <ul class="watchlist">
+        <li>
+          <span class="marker beacon" aria-hidden="true"></span>
+          <div>
+            <strong>Owner changes.</strong>
+            The publisher named on the listing is not the one who built the extension you installed.
+          </div>
+        </li>
+        <li>
+          <span class="marker beacon" aria-hidden="true"></span>
+          <div>
+            <strong>Permissions added.</strong>
+            An update asks for access the previous version never had.
+          </div>
+        </li>
+        <li>
+          <span class="marker beacon" aria-hidden="true"></span>
+          <div>
+            <strong>Rating drops.</strong>
+            New reviews land a full star below the listing's average.
+          </div>
+        </li>
+        <li>
+          <span class="marker ember" aria-hidden="true"></span>
+          <div>
+            <strong>Disappearance from the store.</strong>
+            The listing is gone, but the extension keeps updating on your machine.
+          </div>
+        </li>
+      </ul>
     </section>
 
     <section>
@@ -36,9 +79,97 @@ const today = new Date().toISOString().slice(0, 10);
       </p>
     </section>
 
-    <p class="cta"><a href={storeListingUrl()}>Install Extension Watchdog</a></p>
+    <section>
+      <h2>Why Chrome asks for "Manage your apps, extensions, and themes"</h2>
+      <p>
+        Chrome shows "Manage your apps, extensions, and themes" because Watchdog needs to read which extensions you have. It never changes them unless you click Disable.
+      </p>
+    </section>
+
     <p class="correction">
       Questions or corrections? Email <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a>.
     </p>
   </article>
+
+  <style>
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+    }
+    .lead { margin-top: 1.1rem; font-size: 1.15rem; line-height: 1.6; }
+    .fine { color: var(--fog); font-size: 0.92rem; }
+
+    .alert { margin-top: 0.75rem; }
+    .alert-kicker { font-size: 0.85rem; color: var(--fog); margin: 0 0 0.5rem; }
+    .alert-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--beacon);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem 1rem;
+      box-shadow: 0 1px 2px rgba(23, 49, 63, 0.06);
+    }
+    .alert-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--beacon);
+      flex: none;
+    }
+    .alert-body { margin: 0.45rem 0 0; font-size: 1rem; }
+    .alert-date { margin: 0.55rem 0 0; color: var(--fog); font-size: 0.85rem; }
+
+    .watchlist {
+      list-style: none;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      max-width: 44rem;
+    }
+    .watchlist li {
+      display: grid;
+      grid-template-columns: 1rem 1fr;
+      gap: 0.85rem;
+      padding: 0.7rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .watchlist li:first-child { border-top: 0; padding-top: 0.25rem; }
+    .marker {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      margin-top: 0.55rem;
+    }
+    .marker.beacon { background: var(--beacon); }
+    .marker.ember { background: var(--ember); }
+
+    .correction { color: var(--fog); font-size: 0.92rem; margin-top: 3rem; }
+
+    .cta a {
+      display: inline-block;
+      margin-top: 1.6rem;
+      padding: 0.7rem 1.35rem;
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+    .cta a:hover { background: var(--keel); text-decoration: none; }
+
+    @media (max-width: 50rem) {
+      .hero { grid-template-columns: 1fr; gap: 2rem; }
+      .alert { max-width: 26rem; }
+    }
+  </style>
 </Base>
