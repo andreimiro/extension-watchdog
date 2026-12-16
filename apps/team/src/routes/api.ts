@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { FindingSchema, LocalSnapshotSchema } from '@watchdog/core';
+import { MAX_REPORT_BYTES, MAX_REPORT_ITEMS } from '../env';
 import type { AppEnv } from '../index';
 import { allowedDeviceIds } from '../lib/seats';
 import { hashToken, newToken } from '../lib/tokens';
@@ -67,4 +69,79 @@ apiRoutes.post('/api/enroll', async (c) => {
     .run();
 
   return c.json({ deviceId, deviceKey, teamName: team.name });
+});
+
+apiRoutes.post('/api/report', async (c) => {
+  const raw = new Uint8Array(await c.req.arrayBuffer());
+  if (raw.byteLength > MAX_REPORT_BYTES) {
+    return c.json({ error: 'Payload too large' }, 413);
+  }
+
+  const auth = c.req.header('Authorization') ?? '';
+  const match = /^Device ([0-9a-f-]{36}):([A-Za-z0-9_-]{43})$/.exec(auth);
+  const deviceId = match?.[1];
+  const deviceKey = match?.[2];
+  if (!deviceId || !deviceKey) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  const device = await c.env.DB.prepare(
+    'SELECT id, team_id FROM devices WHERE id = ? AND key_hash = ? AND removed_at IS NULL',
+  )
+    .bind(deviceId, await hashToken(deviceKey))
+    .first<{ id: string; team_id: string }>();
+  if (!device) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  const team = await c.env.DB.prepare('SELECT seat_limit FROM teams WHERE id = ?')
+    .bind(device.team_id)
+    .first<{ seat_limit: number }>();
+  const allowed =
+    team && (await allowedDeviceIds(c.env.DB, device.team_id, team.seat_limit));
+  if (!allowed || !allowed.has(device.id)) {
+    return c.json({ error: 'Seat limit reached' }, 402);
+  }
+
+  let body: { inventory?: unknown; findings?: unknown };
+  try {
+    body = JSON.parse(new TextDecoder().decode(raw)) as typeof body;
+  } catch {
+    return c.json({ error: 'Invalid request' }, 400);
+  }
+  const inventory = LocalSnapshotSchema.array().safeParse(body?.inventory);
+  const findings = FindingSchema.array().safeParse(body?.findings);
+  if (
+    !inventory.success ||
+    !findings.success ||
+    inventory.data.length > MAX_REPORT_ITEMS ||
+    findings.data.length > MAX_REPORT_ITEMS
+  ) {
+    return c.json({ error: 'Invalid request' }, 400);
+  }
+
+  const now = c.get('deps').now().toISOString();
+  const statements: D1PreparedStatement[] = [
+    c.env.DB.prepare('DELETE FROM device_items WHERE device_id = ?').bind(device.id),
+    c.env.DB.prepare('DELETE FROM device_findings WHERE device_id = ?').bind(device.id),
+  ];
+  for (const item of inventory.data) {
+    statements.push(
+      c.env.DB.prepare(
+        'INSERT INTO device_items (device_id, extension_id, data) VALUES (?, ?, ?)',
+      ).bind(device.id, item.id, JSON.stringify(item)),
+    );
+  }
+  for (const item of findings.data) {
+    statements.push(
+      c.env.DB.prepare(
+        'INSERT INTO device_findings (device_id, key, extension_id, severity, data) VALUES (?, ?, ?, ?, ?)',
+      ).bind(device.id, item.key, item.extensionId, item.severity, JSON.stringify(item)),
+    );
+  }
+  statements.push(
+    c.env.DB.prepare('UPDATE devices SET last_seen_at = ? WHERE id = ?').bind(now, device.id),
+  );
+  await c.env.DB.batch(statements);
+
+  return c.body(null, 204);
 });
