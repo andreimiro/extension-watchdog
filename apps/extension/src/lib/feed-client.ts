@@ -10,6 +10,7 @@ export type FeedState = {
 
 const REFRESH_AFTER_MS = 12 * 60 * 60 * 1000;
 const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+export const DEFAULT_FETCH_TIMEOUT_MS = 30_000;
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -31,10 +32,13 @@ async function download(opts: {
   fetch: typeof fetch;
   baseUrl: string;
   publicKeys: string[];
+  timeoutMs: number;
 }): Promise<Feed> {
+  // A stalled response must not hang the whole scan, so both requests are bounded.
+  const signal = AbortSignal.timeout(opts.timeoutMs);
   const [feedResponse, signatureResponse] = await Promise.all([
-    opts.fetch(`${opts.baseUrl}/v1/feed.json`),
-    opts.fetch(`${opts.baseUrl}/v1/feed.json.sig`),
+    opts.fetch(`${opts.baseUrl}/v1/feed.json`, { signal }),
+    opts.fetch(`${opts.baseUrl}/v1/feed.json.sig`, { signal }),
   ]);
   if (!feedResponse.ok) throw new Error(`Feed download failed (${feedResponse.status})`);
   if (!signatureResponse.ok) {
@@ -50,13 +54,19 @@ export async function loadFeed(opts: {
   baseUrl: string;
   publicKeys: string[];
   now: Date;
+  fetchTimeoutMs?: number;
 }): Promise<FeedState> {
   const cache = await feedCacheItem.getValue();
   if (cache && opts.now.getTime() - Date.parse(cache.fetchedAt) < REFRESH_AFTER_MS) {
     return fromCache(cache, opts.now, null);
   }
   try {
-    const feed = await download(opts);
+    const feed = await download({
+      fetch: opts.fetch,
+      baseUrl: opts.baseUrl,
+      publicKeys: opts.publicKeys,
+      timeoutMs: opts.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS,
+    });
     // Validate before replacing the cache so a bad download never loses the last good feed.
     await feedCacheItem.setValue({ feed, fetchedAt: opts.now.toISOString() });
     return fromCache({ feed, fetchedAt: opts.now.toISOString() }, opts.now, null);

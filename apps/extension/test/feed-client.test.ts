@@ -54,8 +54,14 @@ describe('loadFeed', () => {
       fetchedAt: now.toISOString(),
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/v1/feed.json`);
-    expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/v1/feed.json.sig`);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${baseUrl}/v1/feed.json`,
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${baseUrl}/v1/feed.json.sig`,
+      expect.objectContaining({ signal: expect.anything() }),
+    );
   });
 
   it('uses the cache without network within 12 hours', async () => {
@@ -148,6 +154,35 @@ describe('loadFeed', () => {
     });
     expect(state.status).toBe('unavailable');
     expect(state.feed).toBeNull();
+    expect(state.error).not.toBeNull();
+  });
+
+  it('gives up on a stalled download and keeps the cached feed', async () => {
+    const first = new Date('2026-12-10T12:00:00.000Z');
+    await loadFeed({
+      fetch: mockFetch({}) as unknown as typeof fetch,
+      baseUrl,
+      publicKeys: [publicKeyHex],
+      now: first,
+    });
+
+    // A server that accepts the connection but never responds: only the abort
+    // signal ends the request. Without a timeout a scan would hang forever.
+    const hangingFetch = ((_input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new Error('timeout')));
+      })) as unknown as typeof fetch;
+
+    const later = new Date('2026-12-11T12:00:00.000Z');
+    const state = await loadFeed({
+      fetch: hangingFetch,
+      baseUrl,
+      publicKeys: [publicKeyHex],
+      now: later,
+      fetchTimeoutMs: 50,
+    });
+    expect(state.status).toBe('ok');
+    expect(state.feed?.entries.length).toBe(3);
     expect(state.error).not.toBeNull();
   });
 });
