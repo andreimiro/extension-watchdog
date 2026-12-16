@@ -28,7 +28,7 @@ function mockFetch(options: { bytes?: Uint8Array; signature?: string; reject?: b
     const url = String(input);
     if (options.reject) throw new Error('network down');
     if (url.endsWith('/v1/feed.json')) {
-      return new Response(options.bytes ?? signedBytes, { status: 200 });
+      return new Response((options.bytes ?? signedBytes) as BodyInit, { status: 200 });
     }
     if (url.endsWith('/v1/feed.json.sig')) {
       return new Response(options.signature ?? signature, { status: 200 });

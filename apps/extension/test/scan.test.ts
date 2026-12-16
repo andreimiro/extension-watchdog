@@ -42,7 +42,7 @@ const config: AppConfig = {
 function feedFetch() {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    if (url.endsWith('/v1/feed.json')) return new Response(signedBytes, { status: 200 });
+    if (url.endsWith('/v1/feed.json')) return new Response(signedBytes as BodyInit, { status: 200 });
     if (url.endsWith('/v1/feed.json.sig')) return new Response(signature, { status: 200 });
     return new Response('not found', { status: 404 });
   }) as unknown as typeof fetch;

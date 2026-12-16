@@ -1,6 +1,12 @@
 {
   "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "types": ["chrome", "node"]
+  },
   "include": [
+    ".wxt/wxt.d.ts",
     "src",
     "entrypoints",
     "test",

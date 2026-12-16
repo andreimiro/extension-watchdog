@@ -22,6 +22,11 @@ function fromCache(cache: FeedCache, now: Date, error: string | null): FeedState
   return { status: stale ? 'stale' : 'ok', feed: cache.feed, generatedAt, error };
 }
 
+/** Rebuilds the UI view of a cached feed without touching the network. */
+export function cachedFeedState(cache: FeedCache, now: Date): FeedState {
+  return fromCache(cache, now, null);
+}
+
 async function download(opts: {
   fetch: typeof fetch;
   baseUrl: string;
