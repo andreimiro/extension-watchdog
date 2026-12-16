@@ -1,7 +1,8 @@
 import { strToU8, zipSync } from 'fflate';
+import type { StoreSnapshot } from '@watchdog/core';
 import { env as testEnv } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import type { Env, StoreSnapshot } from '@watchdog/core';
+import type { Env } from '../src/env';
 import { crawlBatch } from '../src/crawl';
 import { nextBatch } from '../src/db';
 import verifiedFeaturedHtml from './fixtures/listings/verified-featured.html?raw';
@@ -32,6 +33,8 @@ const CRX = crx3(
     ),
   }),
 );
+
+const CRX_BODY = CRX as unknown as BodyInit;
 
 async function track(id: string, lastCrawledAt: string | null = null): Promise<void> {
   await testEnv.DB.prepare('INSERT OR IGNORE INTO tracked (id, added_at, last_crawled_at) VALUES (?, ?, ?)')
@@ -86,7 +89,7 @@ function mockFetch(options: {
       return (options.listing ?? (() => new Response(verifiedFeaturedHtml, { status: 200 })))();
     }
     if (value.startsWith('https://clients2.google.com/')) {
-      return (options.crx ?? (() => new Response(CRX, { status: 200 })))();
+      return (options.crx ?? (() => new Response(CRX_BODY, { status: 200 })))();
     }
     return new Response('', { status: 404 });
   }) as unknown as typeof fetch;
@@ -125,7 +128,9 @@ describe('crawlBatch', () => {
     expect(crxCalls()).toBe(1);
     const kinds = await signalKinds(ID);
     expect(kinds).toEqual(['owner_changed']);
-    const [ownerChanged] = await signalsOf(ID, 'owner_changed');
+    const ownerSignals = await signalsOf(ID, 'owner_changed');
+    expect(ownerSignals).toHaveLength(1);
+    const ownerChanged = ownerSignals[0]!;
     expect((ownerChanged.from as { name: string }).name).toBe('ADBLOCK, INC.');
     expect((ownerChanged.to as { name: string }).name).toBe('New Owner LLC');
     expect(await snapshotCount(ID)).toBe(2);
@@ -188,12 +193,12 @@ describe('crawlBatch', () => {
       new Response(updatedVersion, { status: 200 }),
     ];
     const crxQueue = [
-      new Response(CRX, { status: 200 }),
-      new Response(new Uint8Array(16), { status: 200, headers: { 'content-length': '40000000' } }),
+      new Response(CRX_BODY, { status: 200 }),
+      new Response(new Uint8Array(16) as unknown as BodyInit, { status: 200, headers: { 'content-length': '40000000' } }),
     ];
     const { fetchFn } = mockFetch({
       listing: () => listingQueue.shift() ?? new Response(verifiedFeaturedHtml, { status: 200 }),
-      crx: () => crxQueue.shift() ?? new Response(CRX, { status: 200 }),
+      crx: () => crxQueue.shift() ?? new Response(CRX_BODY, { status: 200 }),
     });
     await crawlBatch(testEnv as unknown as Env, { fetch: fetchFn, now: T0 });
     const first = await latestSnapshotOf(ID);

@@ -1,3 +1,4 @@
+import { handleAdmin } from './admin';
 import { crawlBatch } from './crawl';
 import type { Env } from './env';
 import { publish } from './publish';
@@ -8,6 +9,9 @@ export default {
     if (url.pathname === '/health') {
       return Response.json({ ok: true });
     }
+    if (url.pathname.startsWith('/admin/')) {
+      return handleAdmin(request, env);
+    }
     return new Response('Not found', { status: 404 });
   },
 
@@ -16,6 +20,10 @@ export default {
       await publish(env, { fetch: globalThis.fetch, now: new Date() });
       return;
     }
-    await crawlBatch(env, { fetch: globalThis.fetch, now: new Date() });
+    const stats = await crawlBatch(env, { fetch: globalThis.fetch, now: new Date() });
+    // Per-batch error counts for `wrangler tail` (FR-C7).
+    if (stats.errors > 0) {
+      console.log(JSON.stringify({ cron: event.cron, ...stats }));
+    }
   },
 };
