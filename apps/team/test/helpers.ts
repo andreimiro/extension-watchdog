@@ -1,6 +1,27 @@
+import { env as cfEnv } from 'cloudflare:test';
 import type { AppDeps } from '../src/index';
+import type { Env } from '../src/env';
 import type { EmailSender } from '../src/lib/email';
 import type { StripeEvent, StripeLike } from '../src/lib/stripe';
+
+/** The real test D1 binding with fake services and secrets around it. */
+export function fakeEnv(overrides: Partial<Env> = {}): Env {
+  return {
+    DB: cfEnv.DB,
+    RATE_LIMITER: {
+      async limit() {
+        return { success: true };
+      },
+    },
+    APP_ORIGIN: 'https://team.watchdog.example',
+    RESEND_API_KEY: 're_test_key',
+    EMAIL_FROM: 'Watchdog <team@watchdog.example>',
+    STRIPE_SECRET_KEY: 'sk_test_key',
+    STRIPE_WEBHOOK_SECRET: 'whsec_test',
+    STRIPE_PRICE_ID: 'price_test_usd3',
+    ...overrides,
+  };
+}
 
 export type SentEmail = { to: string[]; subject: string; text: string };
 
