@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadSiteData } from '../../lib/data';
+import { feedPublicKeys, siteSource } from '../../lib/env';
+import { incidentPageModel, isEligible } from '../../lib/model';
+
+const data = await loadSiteData({
+  source: siteSource(),
+  publicKeys: feedPublicKeys(),
+  fetch,
+  eligibleOnly: isEligible,
+});
+const incidents = [...data.feed.incidents]
+  .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
+  .map((incident) => incidentPageModel(incident, data.feed));
+const lastUpdated = data.feed.generatedAt.slice(0, 10);
+---
+
+<Base
+  title="Extension incidents"
+  description="Documented Chrome extension incidents, newest first, with sources and the extensions they name."
+  path="/incidents/"
+  dateModified={lastUpdated}
+>
+  <article>
+    <h1>Extension incidents</h1>
+    <ul class="ledger">
+      {incidents.map((incident) => (
+        <li>
+          <time>{incident.date}</time>
+          <a href={incident.path}>{incident.title}</a>
+        </li>
+      ))}
+    </ul>
+  </article>
+
+  <style>
+    .ledger {
+      list-style: none;
+      margin: 1.9rem 0 0;
+      padding: 0;
+      max-width: 50rem;
+    }
+    .ledger li {
+      display: grid;
+      grid-template-columns: 7.5rem 1fr;
+      gap: 0 1.4rem;
+      padding: 0.85rem 1.05rem;
+      margin-top: 0.5rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 12px;
+      background: var(--panel);
+      align-items: baseline;
+    }
+    .ledger time { color: var(--muted); font-family: var(--mono); font-size: 0.88rem; }
+    .ledger a { border-bottom-color: transparent; }
+    .ledger a:hover { border-bottom-color: var(--beacon); }
+
+    @media (max-width: 34rem) {
+      .ledger li { grid-template-columns: 1fr; }
+    }
+  </style>
+</Base>
