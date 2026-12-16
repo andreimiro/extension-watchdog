@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { storeListingUrl, supportEmail } from '../lib/env';
+
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Base
+  title="Extension Watchdog: know when an installed extension changes"
+  description="Free, open-source alerts when a Chrome extension you installed changes owner, gains permissions, gets much worse reviews or disappears from the store."
+  path="/"
+  dateModified={today}
+>
+  <article>
+    <h1>Know when an installed extension changes</h1>
+    <p>
+      Extensions get sold, hijacked or copied, and the buyer inherits the users, the reviews and
+      automatic updates. Extension Watchdog alerts you when an extension you have installed changes
+      owner, gains permissions, gets much worse reviews, or disappears from the Chrome Web Store.
+      Free for individuals, forever.
+    </p>
+
+    <section>
+      <h2>Why Chrome asks for "Manage your apps, extensions, and themes"</h2>
+      <p>
+        Chrome shows "Manage your apps, extensions, and themes" because Watchdog needs to read which extensions you have. It never changes them unless you click Disable.
+      </p>
+    </section>
+
+    <section>
+      <h2>Your extension list never leaves your device</h2>
+      <p>
+        Watchdog downloads one public, signed data file and matches it against your installed
+        extensions locally. No account, no telemetry, no analytics. Team mode, which shares your
+        extension list with your own team, is strictly opt-in.
+      </p>
+    </section>
+
+    <p class="cta"><a href={storeListingUrl()}>Install Extension Watchdog</a></p>
+    <p class="correction">
+      Questions or corrections? Email <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a>.
+    </p>
+  </article>
+</Base>

@@ -132,6 +132,39 @@ describe('astro build against fixtures', () => {
     }
   });
 
+  it('builds the landing page with the management-permission explanation', async () => {
+    const html = await readPage('index.html');
+    const doc = parse(html);
+
+    expect(doc.text).toContain(
+      'Chrome shows "Manage your apps, extensions, and themes" because Watchdog needs to read which extensions you have. It never changes them unless you click Disable.',
+    );
+  });
+
+  it('builds the methodology page with the crawler User-Agent', async () => {
+    const html = await readPage('methodology', 'index.html');
+    const doc = parse(html);
+
+    expect(doc.text).toContain('ExtensionWatchdogCrawler/1.0');
+    expect(doc.text).toContain('review it within 2 business days');
+  });
+
+  it('builds the privacy page', async () => {
+    const html = await readPage('privacy', 'index.html');
+    const doc = parse(html);
+
+    expect(doc.querySelector('title')?.text.length ?? 0).toBeGreaterThan(0);
+    expect(doc.text).toContain('never leaves your device');
+  });
+
+  it('builds a sitemap that lists the Tab Tidy page', async () => {
+    const index = await readFile(path.join(SITE_DIR, 'dist', 'sitemap-index.xml'), 'utf8');
+    expect(index).toContain('sitemap-0.xml');
+
+    const sitemap = await readFile(path.join(SITE_DIR, 'dist', 'sitemap-0.xml'), 'utf8');
+    expect(sitemap).toContain(`${SITE_URL}/extensions/${TAB_TIDY_ID}/tab-tidy/`);
+  });
+
   it('builds distinct paths for two extensions sharing a name', async () => {
     const sample = JSON.parse(
       await readFile(

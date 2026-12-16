@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { supportEmail } from '../lib/env';
+
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Base
+  title="Privacy policy"
+  description="Extension Watchdog's privacy policy: what the extension collects (nothing), what stays on your device, and what team mode shares."
+  path="/privacy/"
+  dateModified={today}
+>
+  <article>
+    <h1>Privacy policy</h1>
+    <p><time>{today}</time></p>
+
+    <section>
+      <h2>The extension</h2>
+      <ul>
+        <li>
+          Your list of installed extensions never leaves your device. The extension downloads one
+          public, signed data file and matches it against your installed extensions locally.
+        </li>
+        <li>The extension contains no telemetry and no analytics. It does not send us anything.</li>
+        <li>The extension asks for exactly these permissions: management (to read which extensions are installed), storage (to keep the last good data file and scan results), alarms (to run periodic scans), notifications (to show alerts), and sidePanel (for the interface). It requests no host permissions.</li>
+        <li>
+          Team mode is strictly opt-in. If you turn it on, your extension list is shared with the
+          team you join, and nothing else leaves your device. You can leave at any time; leaving
+          clears the local team state.
+        </li>
+        <li>Uninstalling the extension removes all locally stored data.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>This website</h2>
+      <p>
+        This site serves static pages and sets no cookies. It contains no third-party scripts and
+        tracks nothing itself.
+      </p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        Questions about this policy? Email
+        <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a> and we will review it within 2
+        business days.
+      </p>
+    </section>
+  </article>
+</Base>
