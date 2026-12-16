@@ -37,6 +37,7 @@ const config: AppConfig = {
   feedBaseUrl: 'https://f.example',
   feedPublicKeys: [],
   supportEmail: 'support@watchdog.example',
+  teamApiBase: '',
 };
 
 function feedFetch() {

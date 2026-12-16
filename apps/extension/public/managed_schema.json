@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "enrollmentToken": {
+      "type": "string",
+      "description": "Extension Watchdog team enrollment token from the team dashboard."
+    },
+    "deviceLabel": {
+      "type": "string",
+      "description": "Name shown for this device on the team dashboard."
+    },
+    "apiBase": {
+      "type": "string",
+      "description": "Origin of the Extension Watchdog team service, for example https://team.watchdog.example"
+    }
+  }
+}

@@ -12,7 +12,9 @@ import {
   ratingAskItem,
   settingsItem,
   snapshotsItem,
+  teamItem,
 } from '../lib/storage';
+import { enroll } from '../team/team-client';
 import { App, shouldShowRatingAsk, type UiActions, type UiState } from './App';
 import './styles.css';
 
@@ -24,16 +26,18 @@ const WATCHED = [
   settingsItem,
   lastScanAtItem,
   actedCountItem,
+  teamItem,
 ];
 
 async function readState(showRatingAsk: boolean): Promise<UiState> {
-  const [snapshots, findings, dismissed, cache, settings, lastScanAt] = await Promise.all([
+  const [snapshots, findings, dismissed, cache, settings, lastScanAt, team] = await Promise.all([
     snapshotsItem.getValue(),
     findingsItem.getValue(),
     dismissedItem.getValue(),
     feedCacheItem.getValue(),
     settingsItem.getValue(),
     lastScanAtItem.getValue(),
+    teamItem.getValue(),
   ]);
   const feed = cachedFeedState(cache, new Date());
   return {
@@ -47,6 +51,7 @@ async function readState(showRatingAsk: boolean): Promise<UiState> {
     lastScanAt,
     version: browser.runtime.getManifest().version,
     supportEmail: appConfig().supportEmail,
+    team,
   };
 }
 
@@ -90,6 +95,27 @@ export async function mountApp(root: Element): Promise<() => void> {
     ratingAskDone() {
       void ratingAskItem.setValue({ shownAt: new Date().toISOString() });
       void refresh(false);
+    },
+    joinTeam(token, label) {
+      void (async () => {
+        try {
+          await enroll({
+            fetch: (input, init) => fetch(input, init),
+            apiBase: appConfig().teamApiBase,
+            token,
+            label,
+          });
+          await bumpActedCount();
+        } catch {
+          // A bad token or a full team leaves team mode off; the form stays
+          // available so the user can retry with a working token.
+        }
+      })();
+    },
+    leaveTeam() {
+      // Leaving forgets this device's credentials only; the admin removes the
+      // device server-side.
+      void teamItem.setValue(null);
     },
   };
 
