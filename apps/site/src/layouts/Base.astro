@@ -10,12 +10,22 @@ interface Props {
 
 const { title, description, path, dateModified } = Astro.props;
 const canonical = `${siteUrl()}${path}`;
+// Astro escapes text nodes but not "<" in attribute values, and the description
+// embeds a third-party-controlled extension name; set:html keeps full control
+// of the escaping instead of relying on Astro's attribute pipeline.
+const metaDescription = description
+  .replace(/&/g, '&amp;')
+  .replace(/"/g, '&quot;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+// Escape < so a third-party-controlled name can never break out of the JSON-LD
+// script block (JSON.stringify alone does not escape it).
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: title,
   dateModified,
-});
+}).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -24,7 +34,7 @@ const jsonLd = JSON.stringify({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <Fragment set:html={`<meta name="description" content="${metaDescription}">`} />
     <link rel="canonical" href={canonical} />
     <script type="application/ld+json" set:html={jsonLd} />
     <style>

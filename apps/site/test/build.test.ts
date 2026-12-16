@@ -165,6 +165,56 @@ describe('astro build against fixtures', () => {
     expect(sitemap).toContain(`${SITE_URL}/extensions/${TAB_TIDY_ID}/tab-tidy/`);
   });
 
+  it('builds safely when an extension name contains script-breaking markup', async () => {
+    const sample = JSON.parse(
+      await readFile(
+        new URL('../../../packages/core/fixtures/feed.sample.json', import.meta.url),
+        'utf8',
+      ),
+    ) as Feed;
+    const hostileId = 'llllllllllllllllllllllllllllllll';
+    const hostileName = 'Picker </script><script>alert(1)</script>';
+    sample.entries = [
+      ...sample.entries,
+      {
+        ...sample.entries[1]!,
+        id: hostileId,
+        name: hostileName,
+        latest: { ...sample.entries[1]!.latest, users: 15000 },
+      },
+    ];
+
+    const hostileDir = await mkdtemp(path.join(tmpdir(), 'site-hostile-'));
+    const { privateKeyHex, publicKeyHex: hostileKey } = await generateKeyPair();
+    const bytes = new TextEncoder().encode(JSON.stringify(sample));
+    await mkdir(path.join(hostileDir, 'v1'), { recursive: true });
+    await writeFile(path.join(hostileDir, 'v1', 'feed.json'), bytes);
+    await writeFile(path.join(hostileDir, 'v1', 'feed.json.sig'), await signFeed(bytes, privateKeyHex));
+
+    try {
+      const outDir = path.join(hostileDir, 'dist');
+      await buildSite({ fixtureDir: hostileDir, publicKeyHex: hostileKey, outDir });
+      const pages = await walkIndexFiles(path.join(outDir, 'extensions'));
+      expect(pages.length).toBe(4);
+
+      const hostilePage = await readFile(
+        path.join(outDir, 'extensions', hostileId, 'picker-script-script-alert-1-script', 'index.html'),
+        'utf8',
+      );
+      const doc = parse(hostilePage);
+      expect(doc.querySelector('title')?.text).toContain('Picker');
+      for (const script of doc.querySelectorAll('script')) {
+        expect(script.getAttribute('type')).toBe('application/ld+json');
+      }
+      for (const file of pages) {
+        const html = await readFile(file, 'utf8');
+        expect(html, file).not.toMatch(/<\/script>\s*<script/i);
+      }
+    } finally {
+      await rm(hostileDir, { recursive: true, force: true });
+    }
+  }, 180_000);
+
   it('builds distinct paths for two extensions sharing a name', async () => {
     const sample = JSON.parse(
       await readFile(
