@@ -1,0 +1,15 @@
+{
+  "notAvailable": false,
+  "name": "AdBlock — block ads across the web",
+  "publisher": {
+    "name": "ADBLOCK, INC.",
+    "website": "http://getadblock.com/",
+    "email": "help@getadblock.com",
+    "verified": true
+  },
+  "users": 65000000,
+  "rating": 3.9,
+  "ratingCount": 290237,
+  "featured": false,
+  "version": "6.58.0"
+}

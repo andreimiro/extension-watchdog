@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import { INCIDENT_STEPS } from '../../lib/copy';
+import { loadSiteData } from '../../lib/data';
+import { feedPublicKeys, siteSource } from '../../lib/env';
+import { incidentPageModel, isEligible, type IncidentPageModel } from '../../lib/model';
+
+export async function getStaticPaths() {
+  const data = await loadSiteData({
+    source: siteSource(),
+    publicKeys: feedPublicKeys(),
+    fetch,
+    eligibleOnly: isEligible,
+  });
+  return data.feed.incidents.map((incident) => ({
+    params: { id: incident.id },
+    props: { model: incidentPageModel(incident, data.feed) },
+  }));
+}
+
+interface Props {
+  model: IncidentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<Base
+  title={model.title}
+  description={model.summary}
+  path={model.path}
+  dateModified={model.date}
+>
+  <article>
+    <h1>{model.title}</h1>
+    <p class="dateline"><time>{model.date}</time></p>
+    <blockquote class="summary" data-quote>{model.summary}</blockquote>
+
+    <section aria-labelledby="check-heading">
+      <h2 id="check-heading">How to check if you are affected</h2>
+      {INCIDENT_STEPS.map((step) => (
+        <p>{step}</p>
+      ))}
+    </section>
+
+    <section aria-labelledby="affected-heading">
+      <h2 id="affected-heading">Extensions named in this incident</h2>
+      <ul class="named">
+        {model.affected.map((extension) => (
+          <li>
+            {extension.path ? <a href={extension.path}>{extension.name}</a> : extension.name}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Sources</h2>
+      <ul class="sources">
+        {model.sourceUrls.map((url) => (
+          <li><a href={url} rel="nofollow">{url}</a></li>
+        ))}
+      </ul>
+    </section>
+  </article>
+
+  <style>
+    .dateline { color: var(--muted); margin-top: 0.9rem; font-family: var(--mono); font-size: 0.9rem; }
+    .summary {
+      margin: 1.6rem 0 0;
+      padding: 1.05rem 1.35rem;
+      border-left: 3px solid var(--beacon);
+      border-radius: 0 12px 12px 0;
+      background: var(--beacon-dim);
+      font-family: var(--display);
+      font-size: 1.2rem;
+      line-height: 1.55;
+      max-width: 40rem;
+    }
+    .named, .sources {
+      list-style: none;
+      margin: 1.3rem 0 0;
+      padding: 0;
+      max-width: 46rem;
+    }
+    .named li {
+      padding: 0.6rem 0.95rem;
+      margin-top: 0.45rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .named li:first-child { margin-top: 0; }
+    .sources li {
+      padding: 0.55rem 0.95rem;
+      margin-top: 0.45rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 10px;
+      background: var(--panel);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      overflow-wrap: anywhere;
+    }
+    .sources li:first-child { margin-top: 0; }
+    .sources a { color: var(--muted); border-bottom-color: transparent; }
+    .sources a:hover { color: var(--text); border-bottom-color: var(--beacon); }
+  </style>
+</Base>
