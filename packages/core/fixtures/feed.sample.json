@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-10T03:00:00.000Z",
+  "entries": [
+    {
+      "id": "aaaabbbbccccddddeeeeffffgggghhhh",
+      "name": "Tab Tidy",
+      "latest": {
+        "capturedAt": "2026-12-10T02:00:00.000Z", "version": "2.4.0",
+        "publisher": { "name": "New Owner LLC", "website": "https://newowner.example", "email": "ops@newowner.example", "verified": false },
+        "users": 250000, "rating": 4.1, "ratingCount": 3200, "featured": false,
+        "permissions": ["storage", "cookies"], "hostPermissions": ["<all_urls>"], "listed": true
+      },
+      "signals": [
+        { "kind": "owner_changed", "detectedAt": "2026-11-20T03:00:00.000Z",
+          "from": { "name": "Jane Dev", "website": "https://janedev.example", "email": "jane@janedev.example", "verified": true },
+          "to": { "name": "New Owner LLC", "website": "https://newowner.example", "email": "ops@newowner.example", "verified": false } },
+        { "kind": "permissions_added", "detectedAt": "2026-11-25T03:00:00.000Z", "version": "2.4.0", "added": ["cookies", "<all_urls>"] }
+      ]
+    },
+    {
+      "id": "bbbbccccddddeeeeffffgggghhhhiiii",
+      "name": "Color Picker Pro",
+      "latest": {
+        "capturedAt": "2026-12-10T02:00:00.000Z", "version": "5.0.1",
+        "publisher": { "name": "Pixel Co", "website": "https://pixel.example", "email": null, "verified": true },
+        "users": 80000, "rating": 4.4, "ratingCount": 900, "featured": true,
+        "permissions": ["activeTab"], "hostPermissions": [], "listed": true
+      },
+      "signals": [
+        { "kind": "rating_drop", "detectedAt": "2026-12-01T03:00:00.000Z", "recentRating": 2.1, "listedRating": 4.4, "recentCount": 57 }
+      ]
+    },
+    {
+      "id": "ccccddddeeeeffffgggghhhhiiiijjjj",
+      "name": "Old Coupons",
+      "latest": {
+        "capturedAt": "2026-12-10T02:00:00.000Z", "version": "1.9.0",
+        "publisher": { "name": "Deals Ltd", "website": null, "email": "deals@deals.example", "verified": false },
+        "users": 1200000, "rating": 3.9, "ratingCount": 15000, "featured": false,
+        "permissions": ["tabs", "storage"], "hostPermissions": ["*://*/*"], "listed": false
+      },
+      "signals": [ { "kind": "removed_from_store", "detectedAt": "2026-12-05T03:00:00.000Z" } ]
+    }
+  ],
+  "incidents": [
+    {
+      "id": "2026-12-coupon-affiliate-injection",
+      "title": "Coupon extensions injected affiliate links",
+      "summary": "Researchers reported that several coupon extensions rewrote shopping links to earn affiliate commission.",
+      "publishedAt": "2026-12-06T10:00:00.000Z",
+      "extensionIds": ["ccccddddeeeeffffgggghhhhiiiijjjj"],
+      "sourceUrls": ["https://example.com/coupon-report"],
+      "severity": "critical"
+    }
+  ]
+}
