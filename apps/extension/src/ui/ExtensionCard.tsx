@@ -1,4 +1,4 @@
-import type { Finding, LocalSnapshot } from '@watchdog/core';
+import { storeUrl, type Finding, type LocalSnapshot } from '@watchdog/core';
 import { strings } from './strings';
 
 type Props = {
@@ -11,7 +11,6 @@ type Props = {
 };
 
 export function ExtensionCard({ snapshot, findings, covered, onDisable, onOpenStore, onDismiss }: Props) {
-  const storeUrl = findings[0]?.storeUrl;
   return (
     <article class="card" data-testid="extension-card" data-name={snapshot.name}>
       <header class="card__header">
@@ -42,8 +41,8 @@ export function ExtensionCard({ snapshot, findings, covered, onDisable, onOpenSt
             {strings.card.disable}
           </button>
         )}
-        {snapshot.fromStore && storeUrl && (
-          <button type="button" class="button button--ghost" onClick={() => onOpenStore(storeUrl)}>
+        {snapshot.fromStore && (
+          <button type="button" class="button button--ghost" onClick={() => onOpenStore(storeUrl(snapshot.id))}>
             {strings.card.openStore}
           </button>
         )}

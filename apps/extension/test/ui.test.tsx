@@ -207,6 +207,29 @@ describe('ExtensionCard', () => {
       screen.queryByText('Not tracked by the feed yet. Local permission checks still apply.'),
     ).toBeNull();
   });
+
+  it('hides the not-covered note when the feed is unavailable', () => {
+    renderApp({
+      snapshots: [snapshot({ id: 'uncovered' })],
+      coveredIds: [],
+      feed: { status: 'unavailable', feed: null, generatedAt: null, error: 'boom' },
+    });
+    expect(
+      screen.queryByText('Not tracked by the feed yet. Local permission checks still apply.'),
+    ).toBeNull();
+  });
+
+  it('hides a dismissed finding and moves its extension to the quiet section', () => {
+    const flagged = finding({ key: 'k1' });
+    renderApp({ snapshots: [snapshot()], findings: [flagged], dismissed: ['k1'] });
+    expect(screen.queryByText('Publisher changed')).toBeNull();
+    expect(screen.getByText('No warning signs (1)')).toBeTruthy();
+  });
+
+  it('offers the store page for a clean store install', () => {
+    renderApp({ snapshots: [snapshot()] });
+    expect(screen.getByText('Open store page')).toBeTruthy();
+  });
 });
 
 describe('FeedStatus', () => {

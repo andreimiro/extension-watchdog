@@ -46,9 +46,11 @@ export function shouldShowRatingAsk(
 export function App({ state, actions }: { state: UiState; actions: UiActions }) {
   const dismissed = new Set(state.dismissed);
   const covered = new Set(state.coveredIds);
+  const feedKnown = state.feed.status !== 'unavailable';
 
+  const visible = state.findings.filter((finding) => !dismissed.has(finding.key));
   const byExtension = new Map<string, Finding[]>();
-  for (const finding of state.findings) {
+  for (const finding of visible) {
     const list = byExtension.get(finding.extensionId) ?? [];
     list.push(finding);
     byExtension.set(finding.extensionId, list);
@@ -71,7 +73,7 @@ export function App({ state, actions }: { state: UiState; actions: UiActions }) 
     <main class="app">
       <header class="app__header">
         <h1 class="app__title">{strings.productName}</h1>
-        <p class="app__status">{headerText(state.findings, dismissed, state.snapshots.length)}</p>
+        <p class="app__status">{headerText(visible, dismissed, state.snapshots.length)}</p>
         <FeedStatus feed={state.feed} />
       </header>
 
@@ -89,7 +91,7 @@ export function App({ state, actions }: { state: UiState; actions: UiActions }) 
             key={snapshot.id}
             snapshot={snapshot}
             findings={byExtension.get(snapshot.id) ?? []}
-            covered={covered.has(snapshot.id)}
+            covered={!feedKnown || covered.has(snapshot.id)}
             onDisable={actions.disable}
             onOpenStore={actions.openStore}
             onDismiss={actions.dismiss}
@@ -106,7 +108,7 @@ export function App({ state, actions }: { state: UiState; actions: UiActions }) 
                 key={snapshot.id}
                 snapshot={snapshot}
                 findings={[]}
-                covered={covered.has(snapshot.id)}
+                covered={!feedKnown || covered.has(snapshot.id)}
                 onDisable={actions.disable}
                 onOpenStore={actions.openStore}
                 onDismiss={actions.dismiss}
