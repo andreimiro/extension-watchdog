@@ -1,0 +1,33 @@
+# Watchdog team plan worker.
+# Deploy steps are documented in apps/team/README.md.
+name = "watchdog-team"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+# Create the database first (see README.md) and replace database_id with the
+# value printed by `wrangler d1 create watchdog-team`.
+[[d1_databases]]
+binding = "DB"
+database_name = "watchdog-team"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Simple rate limiting for /api/enroll: 10 requests per 60 seconds per key.
+# This binding is in beta; see apps/team/README.md.
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+
+[unsafe.bindings.options.simple]
+limit = 10
+period = 60
+
+[vars]
+APP_ORIGIN = "https://team.watchdog.example"
+
+# Secrets (set with `wrangler secret put`, never committed):
+#   RESEND_API_KEY        Resend API key for outgoing email
+#   EMAIL_FROM            verified From address, for example "Watchdog <team@watchdog.example>"
+#   STRIPE_SECRET_KEY     Stripe secret key
+#   STRIPE_WEBHOOK_SECRET Stripe webhook signing secret
+#   STRIPE_PRICE_ID       Stripe price id for USD 3 per device per month
