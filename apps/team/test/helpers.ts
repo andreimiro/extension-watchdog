@@ -100,13 +100,11 @@ export type FakeStripe = StripeLike & {
 export function fakeStripe(url = 'https://checkout.example/session'): FakeStripe {
   const checkoutParams: unknown[] = [];
   const portalParams: unknown[] = [];
-  const events: StripeEvent[] = [];
-  const constructError: Error | null = null;
-  return {
+  const stripe: FakeStripe = {
     checkoutParams,
     portalParams,
-    events,
-    constructError,
+    events: [],
+    constructError: null,
     checkout: {
       sessions: {
         async create(params: unknown) {
@@ -124,12 +122,16 @@ export function fakeStripe(url = 'https://checkout.example/session'): FakeStripe
       },
     },
     webhooks: {
+      // Each verified webhook consumes the next queued fake event.
       async constructEventAsync() {
-        if (constructError) throw constructError;
-        return events[0] as StripeEvent;
+        if (stripe.constructError) throw stripe.constructError;
+        const event = stripe.events.shift();
+        if (!event) throw new Error('no fake event queued');
+        return event;
       },
     },
   };
+  return stripe;
 }
 
 export function fakeDeps(overrides: Partial<AppDeps> = {}): AppDeps {

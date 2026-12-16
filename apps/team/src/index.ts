@@ -3,9 +3,11 @@ import type { Env } from './env';
 import { apiRoutes } from './routes/api';
 import { appRoutes } from './routes/app';
 import { authRoutes } from './routes/auth';
-import type { EmailSender } from './lib/email';
-import type { StripeLike } from './lib/stripe';
+import { billingRoutes } from './routes/billing';
+import { webhookRoutes } from './routes/webhooks';
+import { resendSender, type EmailSender } from './lib/email';
 import { originGuard, requireAdmin, type AdminSession } from './lib/session';
+import { getStripe, type StripeLike } from './lib/stripe';
 
 /** Injectable collaborators so tests run against fakes (no network in CI). */
 export type AppDeps = {
@@ -41,8 +43,20 @@ export function createApp(deps: AppDeps) {
   app.use('/app/*', originGuard);
   app.use('/app/*', requireAdmin);
   app.route('/app', appRoutes);
+  app.route('/app/billing', billingRoutes);
 
+  app.route('/', webhookRoutes);
   app.route('/', apiRoutes);
   app.route('/', authRoutes);
   return app;
 }
+
+export default {
+  fetch: (request: Request, env: Env) =>
+    createApp({
+      email: resendSender(env, fetch),
+      stripe: (stripeEnv: Env) => getStripe(stripeEnv),
+      fetch,
+      now: () => new Date(),
+    }).fetch(request, env),
+};

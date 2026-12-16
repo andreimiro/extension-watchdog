@@ -38,6 +38,8 @@ const DashNav = () => (
   </nav>
 );
 
+export { DashNav };
+
 export const appRoutes = new Hono<AppEnv>();
 
 appRoutes.get('/', async (c) => {
