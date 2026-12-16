@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
-    # droid/core-package is the stack base for feature PRs (crawler, extension).
-    branches: [main, droid/core-package]
+    # droid/core-package is the stack base for feature PRs (crawler, extension);
+    # droid/feed-crawler is the stack base for the safety site PR.
+    branches: [main, droid/core-package, droid/feed-crawler]
 
 jobs:
   verify:
