@@ -40,7 +40,6 @@ export function createApp(deps: AppDeps) {
 
   app.use('/app/*', originGuard);
   app.use('/app/*', requireAdmin);
-  app.get('/app', (c) => c.text('ok'));
   app.route('/app', appRoutes);
 
   app.route('/', apiRoutes);

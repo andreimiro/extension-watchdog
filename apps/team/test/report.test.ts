@@ -16,13 +16,18 @@ function setup() {
 
 type Device = { id: string; key: string; teamId: string };
 
-async function addDevice(e: { DB: D1Database }, teamId: string, label: string): Promise<Device> {
+async function addDevice(
+  e: { DB: D1Database },
+  teamId: string,
+  label: string,
+  enrolledAt = '2026-12-01T10:00:00.000Z',
+): Promise<Device> {
   const id = crypto.randomUUID();
   const key = newToken();
   await e.DB.prepare(
     `INSERT INTO devices (id, team_id, label, key_hash, enrolled_at) VALUES (?, ?, ?, ?, ?)`,
   )
-    .bind(id, teamId, label, await hashToken(key), '2026-12-01T10:00:00.000Z')
+    .bind(id, teamId, label, await hashToken(key), enrolledAt)
     .run();
   return { id, key, teamId };
 }
@@ -188,8 +193,8 @@ describe('POST /api/report', () => {
   it('rejects a device past the seat limit with 402', async () => {
     const { app, e } = setup();
     const { teamId } = await createTeamAndAdmin(e, 'owner@example.com');
-    const older = await addDevice(e, teamId, 'Laptop 1');
-    const newer = await addDevice(e, teamId, 'Laptop 2');
+    const older = await addDevice(e, teamId, 'Laptop 1', '2026-12-01T10:00:00.000Z');
+    const newer = await addDevice(e, teamId, 'Laptop 2', '2026-12-02T10:00:00.000Z');
     await e.DB.prepare('UPDATE teams SET seat_limit = 1 WHERE id = ?').bind(teamId).run();
 
     const ok = await report(app, e, older, { inventory: [], findings: [] });
