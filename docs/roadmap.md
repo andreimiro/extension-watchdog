@@ -16,6 +16,8 @@ Exit: domain, accounts and keys exist.
 ## Phase 1: Core and extension, private beta (weeks 2 to 4)
 
 - [ ] P1.1 [B] plans/2026-12-16-00-core.md
+- [ ] P1.1b [B] plans/2026-12-17-05-brand.md (design system from docs/design; before the extension UI)
+- [ ] P1.1c [O] Final logo drawing (dog in a shield, docs/design/design-system.md section 6) replaces the placeholder `logo-mark.svg`; re-render the toolbar icons.
 - [ ] P1.2 [B] plans/2026-12-16-01-extension.md (uses the fixture feed until Phase 2)
 - [ ] P1.3 [G] Recruit 10 to 20 beta users personally (friends in IT, r/chrome_extensions). "0 to 100 is usually just you talking to people one at a time."
 - [ ] P1.4 [G] Write the store listing: title with "extension security checker", description, permission justification for `management`, first screenshot shows a real alert and explains the warning.
@@ -36,7 +38,7 @@ Exit: feed publishes daily for 7 days without manual fixes; 500 installs.
 
 ## Phase 3: Safety site and content engine (weeks 8 to 10)
 
-- [ ] P3.1 [B] plans/2026-12-16-03-safety-site.md
+- [ ] P3.1 [B] plans/2026-12-16-03-safety-site.md (landing page matches docs/design/landing-hero-mockup.jpeg)
 - [ ] P3.2 [G] Submit sitemap to Google Search Console and Bing Webmaster Tools.
 - [ ] P3.3 [G] For every new incident: incident page, short post on Reddit and X with the "how to check" steps, link to the extension.
 - [ ] P3.4 [G] Answer "is X safe?" questions on Reddit with the relevant fact page (helpful first, link second).

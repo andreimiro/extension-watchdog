@@ -60,6 +60,7 @@ FR-E9 **UI** (side panel on toolbar click; same app at `dashboard.html`):
 - Card: name, version, `Disabled` label when disabled, findings with detail, actions: `Disable` (hidden when disabled or mayDisable false), `Open store page` (fromStore only), `Dismiss` per finding. Uncovered by feed: `Not tracked by the feed yet. Local permission checks still apply.`
 - Settings: notifications toggle. Rescan button.
 - Footer: `Your extension list never leaves this device. The only network request downloads the public Watchdog feed.` plus `Report a problem` (mailto SUPPORT_EMAIL with subject `Watchdog problem report v{version}`).
+- Look and added labels: docs/design/design-system.md section 7 "Extension" (the mockup's "Your extensions" card). Fonts are bundled; nothing is loaded from a font CDN.
 
 FR-E10 **Rating ask.** Once ever, a dismissible banner `Was this useful? A rating helps others find it.` with a store review link, shown when installed for at least 7 days AND the user has dismissed or acted on at least one finding.
 

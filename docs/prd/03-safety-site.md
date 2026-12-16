@@ -21,7 +21,7 @@ FR-S2 **Extension pages** at `/extensions/{id}/{slug}/` for entries with at leas
 
 FR-S3 **Incident pages** at `/incidents/{incidentId}/` and an index at `/incidents/` (newest first): title, date, summary, affected extensions with links, "How to check if you are affected" steps (install Watchdog, or open chrome://extensions and search the names), source links.
 
-FR-S4 **Landing page** `/`: value proposition, the management-permission explanation, privacy promise, store link. **Methodology** `/methodology/`: what we crawl, how often, thresholds (rating drop math), crawler User-Agent, correction process. **Privacy** `/privacy/`: extension privacy policy (required for the store listing).
+FR-S4 **Landing page** `/`: value proposition, the management-permission explanation, privacy promise, store link; layout, copy and look per docs/design/landing-hero.md (matches docs/design/landing-hero-mockup.jpeg). **Extension index** `/extensions/`: every eligible extension, linked. All pages use docs/design/design-system.md. **Methodology** `/methodology/`: what we crawl, how often, thresholds (rating drop math), crawler User-Agent, correction process. **Privacy** `/privacy/`: extension privacy policy (required for the store listing).
 
 FR-S5 **SEO.** Canonical URLs, sitemap, `<meta name="description">` per page, JSON-LD `WebPage` with `dateModified`, slug from name (fallback to id).
 
