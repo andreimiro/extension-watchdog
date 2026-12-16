@@ -6,6 +6,7 @@ import { authRoutes } from './routes/auth';
 import { billingRoutes } from './routes/billing';
 import { webhookRoutes } from './routes/webhooks';
 import { resendSender, type EmailSender } from './lib/email';
+import { sendMonthlyReports } from './lib/monthly';
 import { originGuard, requireAdmin, type AdminSession } from './lib/session';
 import { getStripe, type StripeLike } from './lib/stripe';
 
@@ -51,12 +52,17 @@ export function createApp(deps: AppDeps) {
   return app;
 }
 
+function prodDeps(env: Env): AppDeps {
+  return {
+    email: resendSender(env, fetch),
+    stripe: (stripeEnv: Env) => getStripe(stripeEnv),
+    fetch,
+    now: () => new Date(),
+  };
+}
+
 export default {
-  fetch: (request: Request, env: Env) =>
-    createApp({
-      email: resendSender(env, fetch),
-      stripe: (stripeEnv: Env) => getStripe(stripeEnv),
-      fetch,
-      now: () => new Date(),
-    }).fetch(request, env),
+  fetch: (request: Request, env: Env) => createApp(prodDeps(env)).fetch(request, env),
+  // Monthly report on the 1st at 08:00 UTC (cron configured in wrangler.toml).
+  scheduled: (_event: ScheduledEvent, env: Env) => sendMonthlyReports(env, prodDeps(env)),
 };

@@ -4,6 +4,9 @@ name = "watchdog-team"
 main = "src/index.ts"
 compatibility_date = "2025-09-01"
 
+[triggers]
+crons = ["0 8 1 * *"]
+
 # Create the database first (see README.md) and replace database_id with the
 # value printed by `wrangler d1 create watchdog-team`.
 [[d1_databases]]
