@@ -45,6 +45,8 @@ function actions(): UiActions {
     setNotifications: vi.fn(),
     rescan: vi.fn(),
     ratingAskDone: vi.fn(),
+    joinTeam: vi.fn(),
+    leaveTeam: vi.fn(),
   };
 }
 
@@ -60,6 +62,9 @@ function state(overrides: Partial<UiState> = {}): UiState {
     lastScanAt: '2026-12-10T12:00:00.000Z',
     version: '0.1.0',
     supportEmail: 'support@watchdog.example',
+    team: null,
+    teamApiBase: 'https://team.example',
+    teamError: null,
     ...overrides,
   };
 }
@@ -281,6 +286,69 @@ describe('Settings', () => {
     expect(uiActions.setNotifications).toHaveBeenCalledWith(false);
     fireEvent.click(screen.getByText('Rescan now'));
     expect(uiActions.rescan).toHaveBeenCalled();
+  });
+
+  it('shows the team mode join form and passes the token and label', () => {
+    const uiActions = actions();
+    renderApp({}, uiActions);
+    fireEvent.input(screen.getByLabelText('Enrollment token', { exact: false }), {
+      target: { value: 'tok' },
+    });
+    fireEvent.input(screen.getByLabelText('Device label', { exact: false }), {
+      target: { value: 'Laptop 1' },
+    });
+    fireEvent.click(screen.getByText('Join team'));
+    expect(uiActions.joinTeam).toHaveBeenCalledWith('tok', 'Laptop 1');
+  });
+
+  it('states what team mode shares when enrolled, and offers to leave', () => {
+    const uiActions = actions();
+    renderApp(
+      {
+        team: {
+          apiBase: 'https://team.example',
+          deviceId: 'd',
+          deviceKey: 'k',
+          teamName: 'Acme',
+          label: 'Laptop 1',
+          blockedReason: null,
+        },
+      },
+      uiActions,
+    );
+    expect(
+      screen.getByText('Team mode: your extension list is shared with Acme.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText('Leave team'));
+    expect(uiActions.leaveTeam).toHaveBeenCalled();
+  });
+
+  it('shows the paused copy when the team hit its seat limit', () => {
+    renderApp({
+      team: {
+        apiBase: 'https://team.example',
+        deviceId: 'd',
+        deviceKey: 'k',
+        teamName: 'Acme',
+        label: 'Laptop 1',
+        blockedReason: 'Seat limit reached',
+      },
+    });
+    expect(screen.getByText('Team mode paused: Seat limit reached. Ask your admin.')).toBeTruthy();
+  });
+
+  it('hides the join form when the build has no team API base', () => {
+    renderApp({ teamApiBase: '' });
+    expect(screen.queryByText('Join team')).toBeNull();
+    expect(screen.getByText('Team mode')).toBeTruthy();
+  });
+
+  it('shows the server rejection under the join form', () => {
+    renderApp({ teamError: 'Seat limit reached (3 devices). Ask your admin to add seats.' });
+    expect(
+      screen.getByText('Seat limit reached (3 devices). Ask your admin to add seats.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Join team')).toBeTruthy();
   });
 });
 

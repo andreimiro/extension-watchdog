@@ -12,8 +12,11 @@ import {
   ratingAskItem,
   settingsItem,
   snapshotsItem,
+  teamItem,
 } from '../lib/storage';
+import { enroll, TeamError } from '../team/team-client';
 import { App, shouldShowRatingAsk, type UiActions, type UiState } from './App';
+import { strings } from './strings';
 import './styles.css';
 
 const WATCHED = [
@@ -24,16 +27,21 @@ const WATCHED = [
   settingsItem,
   lastScanAtItem,
   actedCountItem,
+  teamItem,
 ];
 
+/** Last enrollment attempt's rejection, shown under the join form. */
+let teamError: string | null = null;
+
 async function readState(showRatingAsk: boolean): Promise<UiState> {
-  const [snapshots, findings, dismissed, cache, settings, lastScanAt] = await Promise.all([
+  const [snapshots, findings, dismissed, cache, settings, lastScanAt, team] = await Promise.all([
     snapshotsItem.getValue(),
     findingsItem.getValue(),
     dismissedItem.getValue(),
     feedCacheItem.getValue(),
     settingsItem.getValue(),
     lastScanAtItem.getValue(),
+    teamItem.getValue(),
   ]);
   const feed = cachedFeedState(cache, new Date());
   return {
@@ -47,6 +55,9 @@ async function readState(showRatingAsk: boolean): Promise<UiState> {
     lastScanAt,
     version: browser.runtime.getManifest().version,
     supportEmail: appConfig().supportEmail,
+    team,
+    teamApiBase: appConfig().teamApiBase,
+    teamError,
   };
 }
 
@@ -90,6 +101,31 @@ export async function mountApp(root: Element): Promise<() => void> {
     ratingAskDone() {
       void ratingAskItem.setValue({ shownAt: new Date().toISOString() });
       void refresh(false);
+    },
+    joinTeam(token, label) {
+      void (async () => {
+        try {
+          await enroll({
+            fetch: (input, init) => fetch(input, init),
+            apiBase: appConfig().teamApiBase,
+            token,
+            label,
+          });
+          teamError = null;
+          await bumpActedCount();
+        } catch (error) {
+          // The server explains rejections (bad token, seat limit); show it.
+          teamError =
+            error instanceof TeamError ? error.message : strings.team.enrollFailed;
+        }
+        await refresh(false);
+      })();
+    },
+    leaveTeam() {
+      // Leaving forgets this device's credentials only; the admin removes the
+      // device server-side.
+      teamError = null;
+      void teamItem.setValue(null);
     },
   };
 

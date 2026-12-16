@@ -1,9 +1,12 @@
 import { storage } from 'wxt/utils/storage';
 import type { Feed, Finding, LocalSnapshot, PermissionChange } from '@watchdog/core';
+import type { TeamState } from '../team/team-client';
 
 export type FeedCache = { feed: Feed; fetchedAt: string } | null;
 export type Settings = { notifications: boolean };
 export type RatingAsk = { shownAt: string | null };
+
+export const teamItem = storage.defineItem<TeamState | null>('local:team', { fallback: null });
 
 export const snapshotsItem = storage.defineItem<Record<string, LocalSnapshot>>('local:snapshots', {
   fallback: {},

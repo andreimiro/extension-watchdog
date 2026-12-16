@@ -2,6 +2,8 @@ export type AppConfig = {
   feedBaseUrl: string;
   feedPublicKeys: string[];
   supportEmail: string;
+  /** Team worker origin; empty when this build has team mode compiled off. */
+  teamApiBase: string;
 };
 
 function required(env: Record<string, string | undefined>, name: string): string {
@@ -17,7 +19,8 @@ export function readConfig(env: Record<string, string | undefined>): AppConfig {
     .map((key) => key.trim())
     .filter((key) => key.length > 0);
   const supportEmail = required(env, 'WXT_SUPPORT_EMAIL');
-  return { feedBaseUrl, feedPublicKeys, supportEmail };
+  const teamApiBase = (env.WXT_TEAM_API_BASE ?? '').trim().replace(/\/+$/, '');
+  return { feedBaseUrl, feedPublicKeys, supportEmail, teamApiBase };
 }
 
 /** The build-time configuration, baked into the bundle by WXT. */
@@ -30,6 +33,7 @@ export function buildManifest(): Record<string, unknown> {
     name: 'Extension Watchdog',
     minimum_chrome_version: '120',
     permissions: ['management', 'storage', 'alarms', 'notifications', 'sidePanel'],
+    storage: { managed_schema: 'managed_schema.json' },
     action: { default_title: 'Extension Watchdog' },
   };
 }

@@ -32,9 +32,24 @@ export const strings = {
     rescan: 'Rescan now',
   },
 
+  team: {
+    title: 'Team mode',
+    token: 'Enrollment token',
+    label: 'Device label',
+    join: 'Join team',
+    enrolled: (teamName: string) =>
+      `Team mode: your extension list is shared with ${teamName}.`,
+    leave: 'Leave team',
+    paused: 'Team mode paused: Seat limit reached. Ask your admin.',
+    enrollFailed: 'Enrollment failed. Check the token and your connection, then try again.',
+    hint: 'Ask your admin for an enrollment token. Opt in here or through a company policy; the individual extension stays free and never reports anything on its own.',
+  },
+
   footer: {
     privacy:
       'Your extension list never leaves this device. The only network request downloads the public Watchdog feed.',
+    teamPrivacy: (teamName: string) =>
+      `Team mode is on: your extension list is shared with ${teamName}. Nothing else leaves this device.`,
     report: 'Report a problem',
     reportSubject: (version: string) => `Watchdog problem report v${version}`,
   },

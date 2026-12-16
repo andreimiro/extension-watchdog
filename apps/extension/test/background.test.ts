@@ -33,6 +33,7 @@ function deps(overrides: Record<string, unknown> = {}) {
       feedBaseUrl: 'https://f.example',
       feedPublicKeys: ['ab'],
       supportEmail: 'support@watchdog.example',
+      teamApiBase: '',
     },
     now: () => new Date('2026-12-10T12:00:00.000Z'),
     ...overrides,

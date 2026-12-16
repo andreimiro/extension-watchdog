@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import type { AppConfig } from '../config';
+import { autoEnrollFromPolicy, reportIfEnrolled } from '../team/team-client';
 import { badgeFor, selectNotifications } from './alerts';
 import type { ManagementInfo } from './inventory';
 import { runScan, type ScanResult } from './scan';
@@ -49,6 +50,8 @@ export function background(deps: BackgroundDeps) {
   async function scan(): Promise<ScanResult> {
     const result = await runScan(deps);
     await afterScan(result);
+    // Team mode only: a no-op unless this device is enrolled.
+    await reportIfEnrolled(deps.fetch, result);
     return result;
   }
 
@@ -63,6 +66,7 @@ export function background(deps: BackgroundDeps) {
 
   browser.runtime.onInstalled.addListener((details) => {
     void (async () => {
+      await autoEnrollFromPolicy(deps.fetch);
       await scheduleScan();
       if (details.reason === 'install') await setupSidePanel();
       await scan();
@@ -72,6 +76,7 @@ export function background(deps: BackgroundDeps) {
 
   browser.runtime.onStartup.addListener(() => {
     void (async () => {
+      await autoEnrollFromPolicy(deps.fetch);
       await scheduleScan();
       await scan();
     })();

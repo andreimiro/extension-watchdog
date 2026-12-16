@@ -1,5 +1,6 @@
 import type { Finding, LocalSnapshot } from '@watchdog/core';
 import type { FeedState } from '../lib/feed-client';
+import type { TeamState } from '../team/team-client';
 import { ExtensionCard } from './ExtensionCard';
 import { FeedStatus } from './FeedStatus';
 import { Footer } from './Footer';
@@ -19,6 +20,11 @@ export type UiState = {
   lastScanAt: string | null;
   version: string;
   supportEmail: string;
+  team: TeamState | null;
+  /** Build-time team worker origin; empty when this build has team mode off. */
+  teamApiBase: string;
+  /** Last join attempt's server rejection, shown under the join form. */
+  teamError: string | null;
 };
 
 export type UiActions = {
@@ -28,6 +34,8 @@ export type UiActions = {
   setNotifications(on: boolean): void;
   rescan(): void;
   ratingAskDone(): void;
+  joinTeam(token: string, label: string): void;
+  leaveTeam(): void;
 };
 
 const RATING_ASK_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
@@ -83,6 +91,11 @@ export function App({ state, actions }: { state: UiState; actions: UiActions }) 
         notifications={state.settings.notifications}
         onSetNotifications={actions.setNotifications}
         onRescan={actions.rescan}
+        team={state.team}
+        teamApiBase={state.teamApiBase}
+        teamError={state.teamError}
+        onJoinTeam={actions.joinTeam}
+        onLeaveTeam={actions.leaveTeam}
       />
 
       <section class="cards">
@@ -118,7 +131,11 @@ export function App({ state, actions }: { state: UiState; actions: UiActions }) 
         </details>
       )}
 
-      <Footer version={state.version} supportEmail={state.supportEmail} />
+      <Footer
+        version={state.version}
+        supportEmail={state.supportEmail}
+        teamName={state.team === null ? null : state.team.teamName}
+      />
     </main>
   );
 }
