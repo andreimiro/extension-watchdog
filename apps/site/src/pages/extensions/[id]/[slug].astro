@@ -45,30 +45,42 @@ const rating =
       <h2 id="facts-heading">Facts</h2>
       <div class="register">
         <dl>
-          <dt>Publisher</dt>
-          <dd>
-            {model.publisher.name}
-            {model.publisher.verified && <span class="tag">Verified publisher</span>}
-            {model.publisher.website && (
-              <span>
-                {' '}(<a href={model.publisher.website} rel="nofollow">website</a>)
-              </span>
-            )}
-          </dd>
-          <dt>Users</dt>
-          <dd>{model.users === null ? 'Unknown' : model.users.toLocaleString('en-US')}</dd>
-          <dt>Rating</dt>
-          <dd>{rating}</dd>
-          <dt>Last version seen</dt>
-          <dd>{model.version ?? 'Unknown'}</dd>
-          <dt>Last checked</dt>
-          <dd><time>{model.lastChecked}</time></dd>
-          <dt>Store listing</dt>
-          <dd class={model.listed ? '' : 'gone'}>
-            {model.listed
-              ? 'Listed on the Chrome Web Store'
-              : 'No longer listed on the Chrome Web Store'}
-          </dd>
+          <div class="fact">
+            <dt>Publisher</dt>
+            <dd>
+              {model.publisher.name}
+              {model.publisher.verified && <span class="tag ok">Verified publisher</span>}
+              {model.publisher.website && (
+                <span>
+                  {' '}(<a href={model.publisher.website} rel="nofollow">website</a>)
+                </span>
+              )}
+            </dd>
+          </div>
+          <div class="fact">
+            <dt>Users</dt>
+            <dd class="num">{model.users === null ? 'Unknown' : model.users.toLocaleString('en-US')}</dd>
+          </div>
+          <div class="fact">
+            <dt>Rating</dt>
+            <dd class="num">{rating}</dd>
+          </div>
+          <div class="fact">
+            <dt>Last version seen</dt>
+            <dd class="num">{model.version ?? 'Unknown'}</dd>
+          </div>
+          <div class="fact">
+            <dt>Last checked</dt>
+            <dd class="num"><time>{model.lastChecked}</time></dd>
+          </div>
+          <div class="fact">
+            <dt>Store listing</dt>
+            <dd class={model.listed ? '' : 'gone'}>
+              {model.listed
+                ? 'Listed on the Chrome Web Store'
+                : 'No longer listed on the Chrome Web Store'}
+            </dd>
+          </div>
         </dl>
       </div>
     </section>
@@ -115,116 +127,139 @@ const rating =
   </article>
 
   <style>
-    .lead { font-size: 1.12rem; margin-top: 1rem; }
+    .lead { font-size: 1.12rem; margin-top: 1rem; color: var(--muted); max-width: 40rem; }
 
     .register {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 1.25rem 1.5rem;
-      max-width: 44rem;
-      margin-top: 1.25rem;
+      background: var(--panel);
+      border: 1px solid var(--panel-edge);
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+      max-width: 46rem;
+      margin-top: 1.4rem;
     }
     .register dl {
       display: grid;
-      grid-template-columns: 11rem 1fr;
-      gap: 0.45rem 1.5rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem 1.75rem;
       margin: 0;
     }
-    .register dt { color: var(--fog); font-size: 0.92rem; }
-    .register dd { margin: 0; }
-    .register dd.gone { color: var(--ember); font-weight: 600; }
+    .fact dt { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    .fact dd { margin: 0.15rem 0 0; font-size: 0.98rem; }
+    .fact dd.num { font-family: var(--mono); font-size: 0.95rem; }
+    .fact dd.gone { color: var(--ember); font-weight: 700; }
     .tag {
       display: inline-block;
-      margin-left: 0.6rem;
-      padding: 0.05rem 0.5rem;
-      background: var(--porcelain);
-      border: 1px solid var(--line);
+      margin-left: 0.55rem;
+      padding: 0.04rem 0.55rem;
+      background: var(--ok-dim);
+      border: 1px solid rgba(70, 211, 154, 0.35);
       border-radius: 999px;
-      font-size: 0.8rem;
-      color: var(--fog);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ok);
       vertical-align: 1px;
     }
 
     .timeline {
       list-style: none;
-      margin: 1.25rem 0 0;
+      margin: 1.4rem 0 0;
       padding: 0;
-      max-width: 44rem;
-      border-left: 2px solid var(--line);
+      max-width: 46rem;
     }
     .timeline li {
       display: grid;
-      grid-template-columns: 6.5rem 1fr;
-      gap: 0 1.25rem;
-      padding: 0.55rem 0 0.55rem 1.25rem;
+      grid-template-columns: 7rem 1fr;
+      gap: 0 1.4rem;
+      padding: 0.6rem 0 0.6rem 1.5rem;
       position: relative;
     }
     .timeline li::before {
       content: '';
       position: absolute;
-      left: -0.31rem;
-      top: 1.05rem;
-      width: 0.5rem;
-      height: 0.5rem;
+      left: 0.28rem;
+      top: 1.1rem;
+      width: 0.42rem;
+      height: 0.42rem;
       border-radius: 50%;
       background: var(--beacon);
-      border: 2px solid var(--porcelain);
+      box-shadow: 0 0 9px rgba(255, 122, 69, 0.55);
     }
-    .timeline time { color: var(--fog); font-size: 0.92rem; padding-top: 0.1rem; }
+    .timeline li::after {
+      content: '';
+      position: absolute;
+      left: 0.46rem;
+      top: 1.7rem;
+      bottom: -0.6rem;
+      width: 1px;
+      background: var(--panel-edge);
+    }
+    .timeline li:last-child::after { display: none; }
+    .timeline time { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; padding-top: 0.12rem; }
 
     .permissions {
       list-style: none;
-      margin: 1.25rem 0 0;
+      margin: 1.4rem 0 0;
       padding: 0;
-      max-width: 44rem;
+      max-width: 46rem;
     }
     .permissions li {
-      padding: 0.55rem 0;
-      border-top: 1px solid var(--line);
+      padding: 0.6rem 0.9rem;
+      margin-top: 0.45rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 10px;
+      background: var(--panel);
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.8rem;
     }
-    .permissions li:first-child { border-top: 0; }
+    .permissions li:first-child { margin-top: 0; }
     .flag {
       display: inline-block;
-      padding: 0.05rem 0.55rem;
+      padding: 0.06rem 0.6rem;
       border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
     }
-    .flag.broad { background: var(--beacon-soft); color: var(--beacon); }
-    .flag.sensitive { background: var(--ember-soft); color: var(--ember); }
+    .flag.broad { background: var(--beacon-dim); color: var(--beacon); border: 1px solid rgba(255, 122, 69, 0.3); }
+    .flag.sensitive { background: var(--ember-dim); color: var(--ember); border: 1px solid rgba(255, 98, 89, 0.3); }
 
     .incidents {
       list-style: none;
-      margin: 1.25rem 0 0;
+      margin: 1.4rem 0 0;
       padding: 0;
-      max-width: 44rem;
+      max-width: 46rem;
     }
-    .incidents li { padding: 0.45rem 0; border-top: 1px solid var(--line); }
-    .incidents li:first-child { border-top: 0; }
+    .incidents li {
+      padding: 0.6rem 0.9rem;
+      margin-top: 0.45rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .incidents li:first-child { margin-top: 0; }
+    .incidents a { border-bottom: 0; }
 
     .cta a {
       display: inline-block;
-      margin-top: 2.5rem;
-      padding: 0.7rem 1.35rem;
-      background: var(--ink);
-      color: #ffffff;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 600;
+      margin-top: 2.75rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--beacon);
+      color: #1c1108;
+      border: 0;
+      border-radius: 999px;
+      font-weight: 700;
       font-size: 1.02rem;
+      box-shadow: 0 10px 28px rgba(255, 122, 69, 0.3);
     }
-    .cta a:hover { background: var(--keel); text-decoration: none; }
+    .cta a:hover { filter: brightness(1.07); border-bottom: 0; }
 
-    .correction { color: var(--fog); font-size: 0.92rem; margin-top: 1.25rem; }
+    .correction { color: var(--muted); font-size: 0.92rem; margin-top: 1.25rem; }
 
-    @media (max-width: 40rem) {
-      .register dl { grid-template-columns: 1fr; gap: 0.1rem 0; }
-      .register dt { margin-top: 0.6rem; }
-      .register dt:first-child { margin-top: 0; }
+    @media (max-width: 44rem) {
+      .register dl { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 30rem) {
+      .register dl { grid-template-columns: 1fr; }
       .timeline li { grid-template-columns: 1fr; gap: 0.1rem 0; }
     }
   </style>

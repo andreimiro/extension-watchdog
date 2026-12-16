@@ -65,30 +65,44 @@ const { model } = Astro.props;
   </article>
 
   <style>
-    .dateline { color: var(--fog); margin-top: 0.9rem; }
+    .dateline { color: var(--muted); margin-top: 0.9rem; font-family: var(--mono); font-size: 0.9rem; }
     .summary {
-      margin: 1.5rem 0 0;
-      padding: 0.25rem 0 0.25rem 1.35rem;
+      margin: 1.6rem 0 0;
+      padding: 1.05rem 1.35rem;
       border-left: 3px solid var(--beacon);
-      font-family: var(--serif);
+      border-radius: 0 12px 12px 0;
+      background: var(--beacon-dim);
+      font-family: var(--display);
       font-size: 1.2rem;
       line-height: 1.55;
       max-width: 40rem;
     }
     .named, .sources {
       list-style: none;
-      margin: 1.25rem 0 0;
+      margin: 1.3rem 0 0;
       padding: 0;
-      max-width: 44rem;
+      max-width: 46rem;
     }
-    .named li { padding: 0.45rem 0; border-top: 1px solid var(--line); }
-    .named li:first-child { border-top: 0; }
+    .named li {
+      padding: 0.6rem 0.95rem;
+      margin-top: 0.45rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .named li:first-child { margin-top: 0; }
     .sources li {
-      padding: 0.45rem 0;
-      border-top: 1px solid var(--line);
-      font-size: 0.95rem;
+      padding: 0.55rem 0.95rem;
+      margin-top: 0.45rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 10px;
+      background: var(--panel);
+      font-family: var(--mono);
+      font-size: 0.85rem;
       overflow-wrap: anywhere;
     }
-    .sources li:first-child { border-top: 0; }
+    .sources li:first-child { margin-top: 0; }
+    .sources a { color: var(--muted); border-bottom-color: transparent; }
+    .sources a:hover { color: var(--text); border-bottom-color: var(--beacon); }
   </style>
 </Base>

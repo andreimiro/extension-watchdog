@@ -37,21 +37,26 @@ const lastUpdated = data.feed.generatedAt.slice(0, 10);
   <style>
     .ledger {
       list-style: none;
-      margin: 1.75rem 0 0;
+      margin: 1.9rem 0 0;
       padding: 0;
-      max-width: 48rem;
+      max-width: 50rem;
     }
     .ledger li {
       display: grid;
-      grid-template-columns: 6.5rem 1fr;
-      gap: 0 1.25rem;
-      padding: 0.7rem 0;
-      border-top: 1px solid var(--line);
+      grid-template-columns: 7.5rem 1fr;
+      gap: 0 1.4rem;
+      padding: 0.85rem 1.05rem;
+      margin-top: 0.5rem;
+      border: 1px solid var(--panel-edge);
+      border-radius: 12px;
+      background: var(--panel);
       align-items: baseline;
     }
-    .ledger time { color: var(--fog); font-size: 0.92rem; }
+    .ledger time { color: var(--muted); font-family: var(--mono); font-size: 0.88rem; }
+    .ledger a { border-bottom-color: transparent; }
+    .ledger a:hover { border-bottom-color: var(--beacon); }
 
-    @media (max-width: 40rem) {
+    @media (max-width: 34rem) {
       .ledger li { grid-template-columns: 1fr; }
     }
   </style>
