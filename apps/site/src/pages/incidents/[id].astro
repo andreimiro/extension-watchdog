@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { INCIDENT_STEPS } from '../../lib/copy';
+import { loadSiteData } from '../../lib/data';
+import { feedPublicKeys, siteSource } from '../../lib/env';
+import { incidentPageModel, isEligible, type IncidentPageModel } from '../../lib/model';
+
+export async function getStaticPaths() {
+  const data = await loadSiteData({
+    source: siteSource(),
+    publicKeys: feedPublicKeys(),
+    fetch,
+    eligibleOnly: isEligible,
+  });
+  return data.feed.incidents.map((incident) => ({
+    params: { id: incident.id },
+    props: { model: incidentPageModel(incident, data.feed) },
+  }));
+}
+
+interface Props {
+  model: IncidentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<Base
+  title={model.title}
+  description={model.summary}
+  path={model.path}
+  dateModified={model.date}
+>
+  <article>
+    <h1>{model.title}</h1>
+    <p><time>{model.date}</time></p>
+    <p data-quote>{model.summary}</p>
+
+    <section>
+      <h2>How to check if you are affected</h2>
+      {INCIDENT_STEPS.map((step) => (
+        <p>{step}</p>
+      ))}
+    </section>
+
+    <section>
+      <h2>Extensions named in this incident</h2>
+      <ul>
+        {model.affected.map((extension) => (
+          <li>
+            {extension.path ? <a href={extension.path}>{extension.name}</a> : extension.name}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Sources</h2>
+      <ul>
+        {model.sourceUrls.map((url) => (
+          <li><a href={url} rel="nofollow">{url}</a></li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</Base>

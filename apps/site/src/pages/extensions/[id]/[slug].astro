@@ -1,0 +1,111 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { CORRECTION_NOTICE, CTA_TEXT, FLAG_LABELS } from '../../../lib/copy';
+import { loadSiteData } from '../../../lib/data';
+import { feedPublicKeys, siteSource, storeListingUrl, supportEmail } from '../../../lib/env';
+import { extensionPageModel, isEligible, type ExtensionPageModel } from '../../../lib/model';
+
+export async function getStaticPaths() {
+  const data = await loadSiteData({
+    source: siteSource(),
+    publicKeys: feedPublicKeys(),
+    fetch,
+    eligibleOnly: isEligible,
+  });
+  return data.feed.entries
+    .filter((entry) => isEligible(entry, data.feed))
+    .map((entry) => {
+      const model = extensionPageModel(entry, data.history.get(entry.id), data.feed.incidents);
+      return { params: { id: entry.id, slug: model.slug }, props: { model } };
+    });
+}
+
+interface Props {
+  model: ExtensionPageModel;
+}
+
+const { model } = Astro.props;
+const rating =
+  model.rating === null
+    ? 'Unknown'
+    : `${model.rating} out of 5 (${model.ratingCount === null ? 'unknown count of' : model.ratingCount.toLocaleString('en-US')} ratings)`;
+---
+
+<Base
+  title={model.title}
+  description={model.description}
+  path={model.path}
+  dateModified={model.lastChecked}
+>
+  <article>
+    <h1>{model.title}</h1>
+    <p>{model.description}</p>
+
+    <section>
+      <h2>Facts</h2>
+      <dl>
+        <dt>Publisher</dt>
+        <dd>
+          {model.publisher.name}
+          {model.publisher.verified && <span> (verified publisher)</span>}
+          {model.publisher.website && (
+            <span>
+              {' '}(<a href={model.publisher.website} rel="nofollow">website</a>)</span>
+            )}
+          )}
+        </dd>
+        <dt>Users</dt>
+        <dd>{model.users === null ? 'Unknown' : model.users.toLocaleString('en-US')}</dd>
+        <dt>Rating</dt>
+        <dd>{rating}</dd>
+        <dt>Last version seen</dt>
+        <dd>{model.version ?? 'Unknown'}</dd>
+        <dt>Last checked</dt>
+        <dd><time>{model.lastChecked}</time></dd>
+        <dt>Store listing</dt>
+        <dd>
+          {model.listed
+            ? 'Listed on the Chrome Web Store'
+            : 'No longer listed on the Chrome Web Store'}
+        </dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Timeline</h2>
+      <ol>
+        {model.timeline.map((item) => (
+          <li><time>{item.date}</time> {item.text}</li>
+        ))}
+      </ol>
+    </section>
+
+    <section>
+      <h2>What it can access</h2>
+      <ul>
+        {model.permissions.map((permission) => (
+          <li>
+            <code>{permission.name}</code>
+            {permission.flag && <span class="flag">{FLAG_LABELS[permission.flag]}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {model.incidents.length > 0 && (
+      <section>
+        <h2>Incidents</h2>
+        <ul>
+          {model.incidents.map((incident) => (
+            <li>
+              <a href={incident.path}><span data-quote>{incident.title}</span></a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <p class="cta"><a href={storeListingUrl()}>{CTA_TEXT}</a></p>
+    <p class="correction">{CORRECTION_NOTICE.replace('{SUPPORT_EMAIL}', supportEmail())}</p>
+  </article>
+</Base>

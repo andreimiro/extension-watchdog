@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadSiteData } from '../../lib/data';
+import { feedPublicKeys, siteSource } from '../../lib/env';
+import { incidentPageModel, isEligible } from '../../lib/model';
+
+const data = await loadSiteData({
+  source: siteSource(),
+  publicKeys: feedPublicKeys(),
+  fetch,
+  eligibleOnly: isEligible,
+});
+const incidents = [...data.feed.incidents]
+  .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
+  .map((incident) => incidentPageModel(incident, data.feed));
+const lastUpdated = data.feed.generatedAt.slice(0, 10);
+---
+
+<Base
+  title="Extension incidents"
+  description="Documented Chrome extension incidents, newest first, with sources and the extensions they name."
+  path="/incidents/"
+  dateModified={lastUpdated}
+>
+  <article>
+    <h1>Extension incidents</h1>
+    <ul>
+      {incidents.map((incident) => (
+        <li>
+          <time>{incident.date}</time>{' '}
+          <a href={incident.path}>{incident.title}</a>
+        </li>
+      ))}
+    </ul>
+  </article>
+</Base>
