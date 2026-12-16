@@ -1,0 +1,15 @@
+{
+  "notAvailable": false,
+  "name": "Morse Code Translator",
+  "publisher": {
+    "name": "Pratik Pandav",
+    "website": "https://www.morsecodeholistic.com/",
+    "email": "pandavpratik.pp@gmail.com",
+    "verified": true
+  },
+  "users": 28,
+  "rating": null,
+  "ratingCount": null,
+  "featured": false,
+  "version": "1.0.0"
+}

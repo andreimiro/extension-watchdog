@@ -1,0 +1,30 @@
+# Watchdog feed crawler worker.
+# Deploy steps are documented in apps/crawler/README.md.
+name = "watchdog-crawler"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[triggers]
+crons = ["*/15 * * * *", "0 3 * * *"]
+
+# Create the database first (see README.md) and replace database_id with the
+# value printed by `wrangler d1 create watchdog-crawler`.
+[[d1_databases]]
+binding = "DB"
+database_name = "watchdog-crawler"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FEED"
+bucket_name = "watchdog-feed"
+
+[vars]
+SITE_URL = "https://watchdog.example"
+# Current stable Chrome major, for example 143.0. Update as Chrome releases.
+CRX_PRODVERSION = "143.0"
+
+# Secrets (set with `wrangler secret put`, never committed):
+#   ADMIN_TOKEN          bearer token for the /admin/* routes
+#   FEED_PRIVATE_KEY     Ed25519 private key (hex) that signs the feed
+#   PAGES_DEPLOY_HOOK    optional Cloudflare Pages deploy hook URL
