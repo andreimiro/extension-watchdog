@@ -4,10 +4,19 @@ import { MAGIC_LINK_TTL_MINUTES } from '../env';
 import type { AppEnv } from '../index';
 import { createSession, setSessionCookie, clearSessionCookie } from '../lib/session';
 import { hashToken, newToken } from '../lib/tokens';
-import { CheckEmailPage, ExpiredLinkPage, LoginPage, SignupPage } from '../views/Auth';
+import {
+  CheckEmailPage,
+  ExpiredLinkPage,
+  LoginPage,
+  RateLimitedPage,
+  SignupPage,
+} from '../views/Auth';
 import { Layout } from '../views/Layout';
 
 export const SIGNIN_SUBJECT = 'Your Extension Watchdog sign-in link';
+
+/** RFC 3696 caps an email address at 254 characters. */
+const MAX_EMAIL_CHARS = 254;
 
 export const authRoutes = new Hono<AppEnv>();
 
@@ -26,6 +35,25 @@ authRoutes.get('/login', (c) =>
     </Layout>,
   ),
 );
+
+/**
+ * Every sign-up and login triggers an email, so both are rate limited per IP
+ * to keep the endpoint from being used to mail-bomb an address.
+ */
+async function rateLimited(c: Context<AppEnv>): Promise<Response | null> {
+  const limited = await c.env.RATE_LIMITER.limit({
+    key: c.req.header('CF-Connecting-IP') ?? 'unknown',
+  });
+  if (!limited.success) {
+    return c.html(
+      <Layout title="Slow down — Extension Watchdog">
+        <RateLimitedPage />
+      </Layout>,
+      429,
+    );
+  }
+  return null;
+}
 
 async function sendSigninLink(c: Context<AppEnv>, adminId: string, email: string): Promise<void> {
   const deps = c.get('deps');
@@ -51,10 +79,13 @@ async function sendSigninLink(c: Context<AppEnv>, adminId: string, email: string
 }
 
 authRoutes.post('/signup', async (c) => {
+  const limited = await rateLimited(c);
+  if (limited) return limited;
+
   const body = await c.req.parseBody();
   const email = String(body.email ?? '').trim().toLowerCase();
   const teamName = String(body.teamName ?? '').trim();
-  if (!email.includes('@')) {
+  if (!email.includes('@') || email.length > MAX_EMAIL_CHARS) {
     return c.html(
       <Layout title="Create your team — Extension Watchdog">
         <SignupPage />
@@ -90,11 +121,17 @@ authRoutes.post('/signup', async (c) => {
 });
 
 authRoutes.post('/login', async (c) => {
+  const limited = await rateLimited(c);
+  if (limited) return limited;
+
   const body = await c.req.parseBody();
   const email = String(body.email ?? '').trim().toLowerCase();
-  const existing = await c.env.DB.prepare('SELECT id FROM admins WHERE email = ?')
-    .bind(email)
-    .first<{ id: string }>();
+  const existing =
+    email.length <= MAX_EMAIL_CHARS
+      ? await c.env.DB.prepare('SELECT id FROM admins WHERE email = ?')
+          .bind(email)
+          .first<{ id: string }>()
+      : null;
   if (existing) {
     await sendSigninLink(c, existing.id, email);
   }

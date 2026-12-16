@@ -62,6 +62,12 @@ export async function dispatchAlerts(
       }
     } catch (error) {
       console.error(`alert email failed for ${finding.key}`, error);
+      // Release the claim so the next report retries instead of silently
+      // marking this finding as alerted.
+      await env.DB.prepare('DELETE FROM alerts_sent WHERE team_id = ? AND finding_key = ?')
+        .bind(teamId, finding.key)
+        .run();
+      continue;
     }
     for (const channel of (channels.results ?? []).filter((item) => item.kind === 'slack')) {
       try {

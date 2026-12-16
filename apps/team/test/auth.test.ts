@@ -188,3 +188,38 @@ describe('app guard', () => {
     expect(response.headers.get('Location')).toBe('/login');
   });
 });
+
+describe('abuse limits', () => {
+  it('rate limits signup and login per IP', async () => {
+    const { app, email } = setup();
+    const e = fakeEnv({
+      RATE_LIMITER: {
+        async limit() {
+          return { success: false };
+        },
+      },
+    });
+    for (const path of ['/signup', '/login']) {
+      const response = await postForm(app, e, path, { email: 'owner@example.com', teamName: 'Acme' });
+      expect(response.status, path).toBe(429);
+      expect(await response.text()).toContain('Too many requests.');
+    }
+    expect(email.sent.length).toBe(0);
+    expect(await count(e, 'SELECT COUNT(*) AS n FROM teams')).toBe(0);
+  });
+
+  it('rejects an oversized email on signup and stays silent on login', async () => {
+    const { app, email, e } = setup();
+    const long = `${'a'.repeat(300)}@example.com`;
+
+    const signup = await postForm(app, e, '/signup', { email: long, teamName: 'Acme' });
+    expect(signup.status).toBe(400);
+    expect(await signup.text()).toContain('Enter a valid email address.');
+    expect(await count(e, 'SELECT COUNT(*) AS n FROM teams')).toBe(0);
+
+    const login = await postForm(app, e, '/login', { email: long });
+    expect(login.status).toBe(200);
+    expect(await login.text()).toContain('Check your email.');
+    expect(email.sent.length).toBe(0);
+  });
+});

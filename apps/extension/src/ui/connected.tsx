@@ -14,8 +14,9 @@ import {
   snapshotsItem,
   teamItem,
 } from '../lib/storage';
-import { enroll } from '../team/team-client';
+import { enroll, TeamError } from '../team/team-client';
 import { App, shouldShowRatingAsk, type UiActions, type UiState } from './App';
+import { strings } from './strings';
 import './styles.css';
 
 const WATCHED = [
@@ -28,6 +29,9 @@ const WATCHED = [
   actedCountItem,
   teamItem,
 ];
+
+/** Last enrollment attempt's rejection, shown under the join form. */
+let teamError: string | null = null;
 
 async function readState(showRatingAsk: boolean): Promise<UiState> {
   const [snapshots, findings, dismissed, cache, settings, lastScanAt, team] = await Promise.all([
@@ -52,6 +56,8 @@ async function readState(showRatingAsk: boolean): Promise<UiState> {
     version: browser.runtime.getManifest().version,
     supportEmail: appConfig().supportEmail,
     team,
+    teamApiBase: appConfig().teamApiBase,
+    teamError,
   };
 }
 
@@ -105,16 +111,20 @@ export async function mountApp(root: Element): Promise<() => void> {
             token,
             label,
           });
+          teamError = null;
           await bumpActedCount();
-        } catch {
-          // A bad token or a full team leaves team mode off; the form stays
-          // available so the user can retry with a working token.
+        } catch (error) {
+          // The server explains rejections (bad token, seat limit); show it.
+          teamError =
+            error instanceof TeamError ? error.message : strings.team.enrollFailed;
         }
+        await refresh(false);
       })();
     },
     leaveTeam() {
       // Leaving forgets this device's credentials only; the admin removes the
       // device server-side.
+      teamError = null;
       void teamItem.setValue(null);
     },
   };

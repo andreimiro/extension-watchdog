@@ -190,6 +190,23 @@ describe('POST /api/report', () => {
     expect(await response.json()).toEqual({ error: 'Unauthorized' });
   });
 
+  it('stores one row per extension id and finding key when a report repeats them', async () => {
+    const { app, e } = setup();
+    const { teamId } = await createTeamAndAdmin(e, 'owner@example.com');
+    const device = await addDevice(e, teamId, 'Laptop 1');
+    const item = snapshot('aaaabbbbccccddddeeeeffffgggghhhh', 'Tab Tidy');
+    const alert = finding('aaaabbbbccccddddeeeeffffgggghhhh', 'Tab Tidy', 'x:owner_changed:2026-12-16T03:00:00.000Z');
+
+    const response = await report(app, e, device, {
+      inventory: [item, { ...item }],
+      findings: [alert, { ...alert }],
+    });
+    expect(response.status).toBe(204);
+    const state = await counts(e, device.id);
+    expect(state.items).toBe(1);
+    expect(state.findings).toBe(1);
+  });
+
   it('rejects a device past the seat limit with 402', async () => {
     const { app, e } = setup();
     const { teamId } = await createTeamAndAdmin(e, 'owner@example.com');

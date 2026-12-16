@@ -56,3 +56,10 @@ export const ExpiredLinkPage: FC = () => (
     </p>
   </div>
 );
+
+export const RateLimitedPage: FC = () => (
+  <div class="card">
+    <h1>Too many requests.</h1>
+    <p>Wait a minute and try again.</p>
+  </div>
+);

@@ -27,7 +27,10 @@ export type StripeEvent = {
   data: {
     object: {
       status?: string;
+      /** Older Stripe API versions put the seat quantity at the top level. */
       quantity?: number;
+      /** Modern Stripe API versions put it on the first line item. */
+      items?: { data: Array<{ quantity?: number }> };
       customer?: string;
       id?: string;
       metadata?: Record<string, string>;

@@ -41,6 +41,7 @@ export const strings = {
       `Team mode: your extension list is shared with ${teamName}.`,
     leave: 'Leave team',
     paused: 'Team mode paused: Seat limit reached. Ask your admin.',
+    enrollFailed: 'Enrollment failed. Check the token and your connection, then try again.',
     hint: 'Ask your admin for an enrollment token. Opt in here or through a company policy; the individual extension stays free and never reports anything on its own.',
   },
 

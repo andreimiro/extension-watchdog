@@ -10,6 +10,10 @@ import { hashToken, newToken } from '../lib/tokens';
  *  so these routes answer CORS preflights instead of an Origin check. */
 export const apiRoutes = new Hono<AppEnv>();
 
+/** Enrollment bodies are a token and a short label; anything bigger is abuse. */
+const MAX_ENROLL_BYTES = 65_536;
+const MAX_LABEL_CHARS = 200;
+
 apiRoutes.post('/api/enroll', async (c) => {
   const limited = await c.env.RATE_LIMITER.limit({
     key: c.req.header('CF-Connecting-IP') ?? 'unknown',
@@ -18,9 +22,14 @@ apiRoutes.post('/api/enroll', async (c) => {
     return c.json({ error: 'Too many requests' }, 429);
   }
 
+  const raw = new Uint8Array(await c.req.arrayBuffer());
+  if (raw.byteLength > MAX_ENROLL_BYTES) {
+    return c.json({ error: 'Payload too large' }, 413);
+  }
+
   let body: { token?: unknown; label?: unknown };
   try {
-    body = (await c.req.json()) as typeof body;
+    body = JSON.parse(new TextDecoder().decode(raw)) as typeof body;
   } catch {
     return c.json({ error: 'Invalid request' }, 400);
   }
@@ -30,6 +39,9 @@ apiRoutes.post('/api/enroll', async (c) => {
     return c.json({ error: 'Invalid request' }, 400);
   }
   if (label !== undefined && typeof label !== 'string') {
+    return c.json({ error: 'Invalid request' }, 400);
+  }
+  if (typeof label === 'string' && label.trim().length > MAX_LABEL_CHARS) {
     return c.json({ error: 'Invalid request' }, 400);
   }
 
@@ -120,19 +132,25 @@ apiRoutes.post('/api/report', async (c) => {
     return c.json({ error: 'Invalid request' }, 400);
   }
 
+  // A report may repeat an extension or a finding key (core can emit the
+  // same key for two incidents published at once); the tables' primary keys
+  // allow only one row per key, so dedupe before insert.
+  const uniqueInventory = [...new Map(inventory.data.map((item) => [item.id, item])).values()];
+  const uniqueFindings = [...new Map(findings.data.map((item) => [item.key, item])).values()];
+
   const now = c.get('deps').now().toISOString();
   const statements: D1PreparedStatement[] = [
     c.env.DB.prepare('DELETE FROM device_items WHERE device_id = ?').bind(device.id),
     c.env.DB.prepare('DELETE FROM device_findings WHERE device_id = ?').bind(device.id),
   ];
-  for (const item of inventory.data) {
+  for (const item of uniqueInventory) {
     statements.push(
       c.env.DB.prepare(
         'INSERT INTO device_items (device_id, extension_id, data) VALUES (?, ?, ?)',
       ).bind(device.id, item.id, JSON.stringify(item)),
     );
   }
-  for (const item of findings.data) {
+  for (const item of uniqueFindings) {
     statements.push(
       c.env.DB.prepare(
         'INSERT INTO device_findings (device_id, key, extension_id, severity, data) VALUES (?, ?, ?, ?, ?)',
@@ -143,7 +161,7 @@ apiRoutes.post('/api/report', async (c) => {
     c.env.DB.prepare('UPDATE devices SET last_seen_at = ? WHERE id = ?').bind(now, device.id),
   );
   await c.env.DB.batch(statements);
-  await dispatchAlerts(c.env, c.get('deps'), device.team_id, findings.data);
+  await dispatchAlerts(c.env, c.get('deps'), device.team_id, uniqueFindings);
 
   return c.body(null, 204);
 });

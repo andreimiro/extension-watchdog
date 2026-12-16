@@ -21,6 +21,10 @@ export type UiState = {
   version: string;
   supportEmail: string;
   team: TeamState | null;
+  /** Build-time team worker origin; empty when this build has team mode off. */
+  teamApiBase: string;
+  /** Last join attempt's server rejection, shown under the join form. */
+  teamError: string | null;
 };
 
 export type UiActions = {
@@ -88,6 +92,8 @@ export function App({ state, actions }: { state: UiState; actions: UiActions }) 
         onSetNotifications={actions.setNotifications}
         onRescan={actions.rescan}
         team={state.team}
+        teamApiBase={state.teamApiBase}
+        teamError={state.teamError}
         onJoinTeam={actions.joinTeam}
         onLeaveTeam={actions.leaveTeam}
       />

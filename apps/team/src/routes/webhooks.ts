@@ -50,13 +50,22 @@ webhookRoutes.post('/webhooks/stripe', async (c) => {
         .bind(FREE_DEVICE_LIMIT, teamId)
         .run();
     } else if (goesPaid) {
+      // Seat quantity: modern Stripe API versions put it on the line item,
+      // older ones at the top level. Without any quantity the update would
+      // silently lock a paying team to one seat, so skip it entirely and let
+      // the next correct event set the limit.
+      const quantity = object.items?.data?.[0]?.quantity ?? object.quantity;
+      if (quantity === undefined) {
+        console.error(`stripe webhook ${event.id} carried no quantity; skipping seat update`);
+        return c.text('ok');
+      }
       await c.env.DB.prepare(
         `UPDATE teams
             SET plan = 'paid', seat_limit = ?, stripe_customer_id = COALESCE(?, stripe_customer_id),
                 stripe_subscription_id = COALESCE(?, stripe_subscription_id)
           WHERE id = ?`,
       )
-        .bind(object.quantity ?? 1, object.customer ?? null, object.id ?? null, teamId)
+        .bind(quantity, object.customer ?? null, object.id ?? null, teamId)
         .run();
     }
   }

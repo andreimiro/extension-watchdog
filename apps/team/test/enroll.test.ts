@@ -152,6 +152,23 @@ describe('POST /api/enroll', () => {
     expect(await response.json()).toEqual({ error: 'Invalid request' });
   });
 
+  it('rejects a body over 64 KB with 413', async () => {
+    const { app, e } = setup();
+    const response = await postJson(app, e, '/api/enroll', {
+      token: 'x',
+      label: 'y'.repeat(70_000),
+    });
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: 'Payload too large' });
+  });
+
+  it('rejects a label over 200 characters with 400', async () => {
+    const { app, e } = setup();
+    const response = await postJson(app, e, '/api/enroll', { token: 'x', label: 'y'.repeat(201) });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'Invalid request' });
+  });
+
   it('rate limits enrollments per IP', async () => {
     const { app } = setup();
     const e = fakeEnv({

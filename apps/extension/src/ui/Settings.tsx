@@ -7,6 +7,8 @@ type Props = {
   onSetNotifications: (on: boolean) => void;
   onRescan: () => void;
   team: TeamState | null;
+  teamApiBase: string;
+  teamError: string | null;
   onJoinTeam: (token: string, label: string) => void;
   onLeaveTeam: () => void;
 };
@@ -16,6 +18,8 @@ export function Settings({
   onSetNotifications,
   onRescan,
   team,
+  teamApiBase,
+  teamError,
   onJoinTeam,
   onLeaveTeam,
 }: Props) {
@@ -49,7 +53,7 @@ export function Settings({
         <button type="button" class="button button--ghost" onClick={onLeaveTeam}>
           {strings.team.leave}
         </button>
-      ) : (
+      ) : teamApiBase !== '' ? (
         <div class="settings__team-form">
           <label class="settings__row">
             {strings.team.token}
@@ -59,6 +63,7 @@ export function Settings({
             {strings.team.label}
             <input type="text" value={label} onInput={(event) => setLabel(event.currentTarget.value)} />
           </label>
+          {teamError !== null && <p class="settings__team-error">{teamError}</p>}
           <button
             type="button"
             class="button button--ghost"
@@ -68,7 +73,7 @@ export function Settings({
             {strings.team.join}
           </button>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }

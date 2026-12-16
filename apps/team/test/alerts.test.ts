@@ -133,6 +133,34 @@ describe('dispatchAlerts', () => {
     expect(rows?.n ?? 0).toBe(0);
   });
 
+  it('retries an alert whose email failed instead of losing it', async () => {
+    const { email, fetchFn, deps, e } = setup();
+    const { teamId } = await createTeamAndAdmin(e, 'owner@example.com', NOW);
+    const device = await addDevice(e, teamId, 'Laptop 1');
+    await addChannel(e, teamId, 'slack', 'https://hooks.slack.com/services/T/B/X');
+    const finding = tabTidyFinding();
+    await storeFinding(e, device.id, finding);
+
+    const failing: typeof deps.email = {
+      async send() {
+        throw new Error('resend is down');
+      },
+    };
+    const firstAttempt = await dispatchAlerts(e, { ...deps, email: failing }, teamId, [finding]);
+    expect(firstAttempt).toBe(0);
+    expect(fetchFn.calls.length).toBe(0);
+    const claimed = await e.DB.prepare('SELECT COUNT(*) AS n FROM alerts_sent').first<{
+      n: number;
+    }>();
+    expect(claimed?.n ?? 0).toBe(0);
+
+    // The email service recovers: the next report claims again and sends.
+    const secondAttempt = await dispatchAlerts(e, deps, teamId, [finding]);
+    expect(secondAttempt).toBe(1);
+    expect(email.sent.length).toBe(1);
+    expect(fetchFn.calls.length).toBe(1);
+  });
+
   it('survives a Slack failure after the email went out', async () => {
     const { email, fetchFn, deps, e } = setup();
     fetchFn.handler = () => new Response('no', { status: 404 });

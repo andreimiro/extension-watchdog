@@ -41,14 +41,23 @@ function authed(session: string, init: RequestInit = {}): RequestInit {
   return { ...init, headers: { ...(init.headers as Record<string, string>), Cookie: `wd_session=${session}` } };
 }
 
-function checkoutEvent(type: string, status: string | null, quantity: number, teamId: string): StripeEvent {
+function checkoutEvent(
+  type: string,
+  status: string | null,
+  quantity: number | null,
+  teamId: string,
+): StripeEvent {
   return {
     id: `evt_${type}_${Math.random().toString(36).slice(2)}`,
     type,
     data: {
       object: {
         status: status ?? undefined,
-        quantity,
+        quantity: quantity ?? undefined,
+        // Modern Stripe API versions put the seat quantity on the line item.
+        ...(quantity === null
+          ? {}
+          : { items: { data: [{ quantity }] } }),
         customer: 'cus_123',
         id: 'sub_123',
         metadata: { teamId },
@@ -177,6 +186,43 @@ describe('stripe webhooks', () => {
     const after = await teamRow(e, teamId);
     expect(after!.seat_limit).toBe(99);
     expect((await e.DB.prepare('SELECT COUNT(*) AS n FROM stripe_events').first<{ n: number }>())!.n).toBe(1);
+  });
+
+  it('reads the quantity from the subscription line item or the top level', async () => {
+    const { app, stripe, e } = setup();
+    const { teamId } = await createTeamAndAdmin(e, 'owner@example.com');
+    await e.DB.prepare('UPDATE teams SET seat_limit = 7 WHERE id = ?').bind(teamId).run();
+
+    // No quantity anywhere: the team is left exactly as it was.
+    const noQuantity = checkoutEvent('customer.subscription.updated', 'active', null, teamId);
+    expect((await deliverWebhook(app, stripe, e, noQuantity)).status).toBe(200);
+    let row = await teamRow(e, teamId);
+    expect(row!.plan).toBe('free');
+    expect(row!.seat_limit).toBe(7);
+
+    // Line-item quantity (modern Stripe API versions).
+    const viaItems = checkoutEvent('customer.subscription.updated', 'active', 10, teamId);
+    expect((await deliverWebhook(app, stripe, e, viaItems)).status).toBe(200);
+    row = await teamRow(e, teamId);
+    expect(row!.seat_limit).toBe(10);
+
+    // Top-level quantity (older Stripe API versions).
+    const topLevel: StripeEvent = {
+      id: `evt_top_${Math.random().toString(36).slice(2)}`,
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          status: 'active',
+          quantity: 5,
+          customer: 'cus_123',
+          id: 'sub_123',
+          metadata: { teamId },
+        },
+      },
+    };
+    expect((await deliverWebhook(app, stripe, e, topLevel)).status).toBe(200);
+    row = await teamRow(e, teamId);
+    expect(row!.seat_limit).toBe(5);
   });
 
   it('after cancellation the oldest devices keep reporting and the rest get 402', async () => {

@@ -63,6 +63,8 @@ function state(overrides: Partial<UiState> = {}): UiState {
     version: '0.1.0',
     supportEmail: 'support@watchdog.example',
     team: null,
+    teamApiBase: 'https://team.example',
+    teamError: null,
     ...overrides,
   };
 }
@@ -333,6 +335,20 @@ describe('Settings', () => {
       },
     });
     expect(screen.getByText('Team mode paused: Seat limit reached. Ask your admin.')).toBeTruthy();
+  });
+
+  it('hides the join form when the build has no team API base', () => {
+    renderApp({ teamApiBase: '' });
+    expect(screen.queryByText('Join team')).toBeNull();
+    expect(screen.getByText('Team mode')).toBeTruthy();
+  });
+
+  it('shows the server rejection under the join form', () => {
+    renderApp({ teamError: 'Seat limit reached (3 devices). Ask your admin to add seats.' });
+    expect(
+      screen.getByText('Seat limit reached (3 devices). Ask your admin to add seats.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Join team')).toBeTruthy();
   });
 });
 
