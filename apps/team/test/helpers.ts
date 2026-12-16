@@ -1,8 +1,43 @@
 import { env as cfEnv } from 'cloudflare:test';
 import type { AppDeps } from '../src/index';
 import type { Env } from '../src/env';
+import { hashToken, newToken } from '../src/lib/tokens';
 import type { EmailSender } from '../src/lib/email';
 import type { StripeEvent, StripeLike } from '../src/lib/stripe';
+
+export const ORIGIN = 'https://team.watchdog.example';
+export const TOKEN_RE = /token=([A-Za-z0-9_-]{43})/;
+
+/** Inserts a team, admin and 30-day session directly, bypassing the auth routes. */
+export async function createTeamAndAdmin(
+  e: Env,
+  email: string,
+  now = new Date('2026-12-16T12:00:00.000Z'),
+): Promise<{ teamId: string; adminId: string; sessionToken: string }> {
+  const teamId = crypto.randomUUID();
+  const adminId = crypto.randomUUID();
+  const sessionToken = newToken();
+  const expiresAt = new Date(now.getTime() + 30 * 86_400_000).toISOString();
+  await e.DB.batch([
+    e.DB.prepare('INSERT INTO teams (id, name, created_at) VALUES (?, ?, ?)').bind(
+      teamId,
+      `Acme ${email}`,
+      now.toISOString(),
+    ),
+    e.DB.prepare('INSERT INTO admins (id, team_id, email, created_at) VALUES (?, ?, ?, ?)').bind(
+      adminId,
+      teamId,
+      email,
+      now.toISOString(),
+    ),
+    e.DB.prepare('INSERT INTO sessions (id_hash, admin_id, expires_at) VALUES (?, ?, ?)').bind(
+      await hashToken(sessionToken),
+      adminId,
+      expiresAt,
+    ),
+  ]);
+  return { teamId, adminId, sessionToken };
+}
 
 /** The real test D1 binding with fake services and secrets around it. */
 export function fakeEnv(overrides: Partial<Env> = {}): Env {

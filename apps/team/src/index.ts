@@ -1,5 +1,7 @@
 import { Hono } from 'hono';
 import type { Env } from './env';
+import { apiRoutes } from './routes/api';
+import { appRoutes } from './routes/app';
 import { authRoutes } from './routes/auth';
 import type { EmailSender } from './lib/email';
 import type { StripeLike } from './lib/stripe';
@@ -26,10 +28,22 @@ export function createApp(deps: AppDeps) {
   });
   app.get('/health', (c) => c.text('ok'));
 
+  // The device-facing API authenticates with an Authorization header, not
+  // cookies, so it answers open CORS preflights instead of an Origin check.
+  app.use('/api/*', async (c, next) => {
+    c.header('Access-Control-Allow-Origin', '*');
+    c.header('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    c.header('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    if (c.req.method === 'OPTIONS') return c.body(null, 204);
+    await next();
+  });
+
   app.use('/app/*', originGuard);
   app.use('/app/*', requireAdmin);
   app.get('/app', (c) => c.text('ok'));
+  app.route('/app', appRoutes);
 
+  app.route('/', apiRoutes);
   app.route('/', authRoutes);
   return app;
 }
