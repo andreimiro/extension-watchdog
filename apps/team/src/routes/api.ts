@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { FindingSchema, LocalSnapshotSchema } from '@watchdog/core';
 import { MAX_REPORT_BYTES, MAX_REPORT_ITEMS } from '../env';
 import type { AppEnv } from '../index';
+import { dispatchAlerts } from '../lib/alerts';
 import { allowedDeviceIds } from '../lib/seats';
 import { hashToken, newToken } from '../lib/tokens';
 
@@ -142,6 +143,7 @@ apiRoutes.post('/api/report', async (c) => {
     c.env.DB.prepare('UPDATE devices SET last_seen_at = ? WHERE id = ?').bind(now, device.id),
   );
   await c.env.DB.batch(statements);
+  await dispatchAlerts(c.env, c.get('deps'), device.team_id, findings.data);
 
   return c.body(null, 204);
 });

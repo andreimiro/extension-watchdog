@@ -72,17 +72,21 @@ export function fakeEmail(): FakeEmail {
   };
 }
 
-export type FakeFetchCall = { input: string | URL | Request; init?: RequestInit };
+export type FakeFetchCall = { input: unknown; init?: RequestInit };
 
-export type FakeFetch = typeof fetch & { calls: FakeFetchCall[] };
+export type FakeFetch = typeof fetch & {
+  calls: FakeFetchCall[];
+  handler: ((input: string) => Response) | null;
+};
 
-export function fakeFetch(handler?: (input: string) => Response): FakeFetch {
+export function fakeFetch(handler: ((input: string) => Response) | null = null): FakeFetch {
   const calls: FakeFetchCall[] = [];
-  const fn = ((input: any, init?: any) => {
+  const fn = ((input: unknown, init?: RequestInit) => {
     calls.push({ input, init });
-    return Promise.resolve(handler ? handler(String(input)) : new Response('ok'));
+    return Promise.resolve(fn.handler ? fn.handler(String(input)) : new Response('ok'));
   }) as FakeFetch;
   fn.calls = calls;
+  fn.handler = handler;
   return fn;
 }
 
