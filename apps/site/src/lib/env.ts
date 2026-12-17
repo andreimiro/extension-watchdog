@@ -38,3 +38,9 @@ export function storeListingUrl(): string {
   if (!value) throw new Error('STORE_LISTING_URL must be set at build time');
   return value;
 }
+
+const DEFAULT_GITHUB_URL = 'https://github.com/andreimiro/extension-watchdog';
+
+export function githubUrl(): string {
+  return process.env.GITHUB_URL ?? DEFAULT_GITHUB_URL;
+}

@@ -1,0 +1,250 @@
+---
+import { gradients } from '@watchdog/brand';
+import { LANDING } from '../lib/copy';
+import { storeListingUrl } from '../lib/env';
+import Decor from './Decor.astro';
+import Icon from './Icon.astro';
+import PreviewCard from './PreviewCard.astro';
+
+// The swoosh uses the same gradient as the gradient word; take its stops from
+// the brand token so no app-level hex value exists (design-system rule 1).
+const swooshColors = gradients['gradient-text'].match(/#[0-9A-Fa-f]{6}/g);
+if (!swooshColors || swooshColors.length !== 2) {
+  throw new Error('The --ew-gradient-text token must define exactly two hex stops');
+}
+const [swooshStart, swooshEnd] = swooshColors as [string, string];
+---
+
+<section class="hero">
+  <Decor kind="blob" tone="blue" style="top: -64px; right: 40px;" />
+  <Decor kind="blob" tone="cyan" style="bottom: -96px; right: 260px;" />
+  <Decor kind="dots" style="top: -118px; right: 32px;" />
+  <Decor kind="dots" style="bottom: 24px; left: 0;" />
+  <Decor kind="sparkle" style="top: -34px; left: -22px;" />
+  <Decor kind="sparkle" style="top: 96px; right: -34px;" />
+  <Decor kind="sparkle" style="bottom: -18px; left: -30px;" />
+  <Decor kind="sparkle" style="bottom: 120px; right: -12px;" />
+
+  <div class="hero__copy">
+    <span class="ew-chip">
+      <Icon name="shield" size={16} />
+      {LANDING.chip}
+    </span>
+
+    <h1>
+      <span>{LANDING.h1Line1}</span>
+      <span>
+        <span class="hero__gradient-word">
+          {LANDING.gradientWord}
+          <svg class="hero__swoosh" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ew-swoosh" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" style={`stop-color: ${swooshStart}`} />
+                <stop offset="1" style={`stop-color: ${swooshEnd}`} />
+              </linearGradient>
+            </defs>
+            <path
+              d="M2 9 C 30 3 70 2 118 6"
+              fill="none"
+              stroke="url(#ew-swoosh)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        safe?
+      </span>
+    </h1>
+
+    <p class="hero__lead">{LANDING.lead}</p>
+
+    <div class="hero__actions">
+      <a class="ew-btn ew-btn--primary" href={storeListingUrl()}>
+        <Icon name="shield-check" size={20} />
+        {LANDING.primaryCta}
+        <Icon name="arrow-right" size={20} />
+      </a>
+      <a class="ew-btn ew-btn--secondary" href="#how-it-works">
+        <span class="hero__play"><Icon name="play" size={14} /></span>
+        {LANDING.secondaryCta}
+      </a>
+    </div>
+
+    <div class="hero__trust">
+      {
+        [0, 1, 2].map((index) => (
+          <span class="hero__trust-item">
+            {index === 1 ? (
+              <span class="hero__trust-icon hero__trust-icon--brand">
+                <Icon name="zap" size={16} />
+              </span>
+            ) : (
+              <span class="hero__trust-icon hero__trust-icon--teal">
+                <Icon name={index === 0 ? 'circle-check' : 'lock'} size={16} />
+              </span>
+            )}
+            <span class="hero__trust-label">{LANDING.trustItems[index]}</span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="hero__preview">
+    <figure class="hero__figure">
+      <figcaption class="ew-visually-hidden">{LANDING.previewCaption}</figcaption>
+      <div aria-hidden="true">
+        <PreviewCard />
+        <div class="ew-float hero-float hero-float--a">
+          <span
+            class="ew-tile"
+            style="background: var(--ew-success-100); color: var(--ew-success-500)"
+          >
+            <Icon name="shield-check" size={20} />
+          </span>
+          <div class="hero-float__text">
+            <p class="hero-float__title">{LANDING.floatATitle}</p>
+            <p class="hero-float__sub">{LANDING.floatASub}</p>
+          </div>
+          <span class="hero-float__check" style="color: var(--ew-success-500)">
+            <Icon name="check" size={16} />
+          </span>
+        </div>
+        <div class="ew-float hero-float hero-float--b">
+          <div class="hero-float__icons">
+            <span style="color: var(--ew-brand-500)"><Icon name="target" size={16} /></span>
+            <span style="color: var(--ew-teal-500)"><Icon name="trending-up" size={16} /></span>
+          </div>
+          <div class="hero-float__text">
+            <p class="hero-float__title">{LANDING.floatBTitle}</p>
+            <p class="hero-float__sub">{LANDING.floatBSub}</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    gap: var(--ew-space-7);
+    align-items: center;
+    padding-top: var(--ew-space-8);
+    padding-bottom: var(--ew-space-9);
+  }
+
+  .hero__copy { position: relative; display: grid; justify-items: start; }
+
+  .hero h1 {
+    margin: var(--ew-space-5) 0 0;
+    font-size: 60px;
+  }
+  .hero h1 > span { display: block; }
+
+  .hero__gradient-word {
+    position: relative;
+    display: inline-block;
+    background: var(--ew-gradient-text);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .hero__swoosh {
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 100%;
+    height: 12px;
+  }
+
+  .hero__lead {
+    margin: var(--ew-space-5) 0 0;
+    max-width: 480px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ew-text);
+  }
+
+  .hero__actions {
+    display: flex;
+    gap: var(--ew-space-3);
+    margin-top: var(--ew-space-6);
+  }
+  .hero__play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ew-radius-full);
+    background: var(--ew-chip-bg);
+    color: var(--ew-brand-500);
+  }
+
+  .hero__trust {
+    display: flex;
+    gap: var(--ew-space-5);
+    margin-top: var(--ew-space-5);
+  }
+  .hero__trust-item { display: inline-flex; align-items: center; gap: var(--ew-space-2); }
+  .hero__trust-icon--teal { color: var(--ew-teal-500); }
+  .hero__trust-icon--brand { color: var(--ew-brand-500); }
+  .hero__trust-label {
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    color: var(--ew-text-muted);
+  }
+
+  .hero__preview { position: relative; display: grid; justify-items: center; }
+  .hero__figure { position: relative; margin: 0; width: 100%; max-width: 560px; }
+
+  .hero-float { position: absolute; z-index: 2; }
+  .hero-float--a { top: -24px; right: -32px; }
+  .hero-float--b { bottom: 72px; left: -56px; width: 150px; }
+  .hero-float { display: flex; align-items: center; gap: var(--ew-space-3); }
+  .hero-float__text { display: grid; gap: 2px; }
+  .hero-float__title {
+    margin: 0;
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ew-ink);
+  }
+  .hero-float__sub {
+    margin: 0;
+    font-family: var(--ew-font-body);
+    font-size: var(--ew-size-small-label);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ew-text-muted);
+  }
+  .hero-float__check { display: inline-flex; }
+  .hero-float__icons { display: flex; justify-content: space-between; }
+
+  @media (max-width: 1023px) {
+    .hero {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .hero h1 { font-size: 48px; }
+    .hero__preview { margin-top: var(--ew-space-6); }
+  }
+
+  @media (max-width: 767px) {
+    .hero h1 { font-size: 40px; }
+    .hero__actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .hero__actions .ew-btn { width: 100%; }
+    .hero__trust { flex-direction: column; gap: var(--ew-space-3); }
+    .hero-float,
+    .hero :global(.ew-dots),
+    .hero :global(.ew-sparkle) { display: none; }
+  }
+</style>

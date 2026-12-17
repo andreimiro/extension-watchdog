@@ -34,7 +34,7 @@ async function buildSite({ fixtureDir, publicKeyHex, outDir }: BuildOptions): Pr
   }
 }
 
-async function walkIndexFiles(dir: string): Promise<string[]> {
+async function walkIndexFiles(dir: string, opts: { skipRootIndex?: boolean } = {}): Promise<string[]> {
   const out: string[] = [];
   async function walk(current: string): Promise<void> {
     let entries;
@@ -46,7 +46,10 @@ async function walkIndexFiles(dir: string): Promise<string[]> {
     for (const entry of entries) {
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) await walk(full);
-      else if (entry.name === 'index.html') out.push(full);
+      else if (entry.name === 'index.html') {
+        if (opts.skipRootIndex && current === dir) continue;
+        out.push(full);
+      }
     }
   }
   await walk(dir);
@@ -109,7 +112,9 @@ describe('astro build against fixtures', () => {
   });
 
   it('keeps our own words factual on every extension page', async () => {
-    const pages = await walkIndexFiles(path.join(SITE_DIR, 'dist', 'extensions'));
+    const pages = await walkIndexFiles(path.join(SITE_DIR, 'dist', 'extensions'), {
+      skipRootIndex: true,
+    });
     expect(pages.length).toBe(3);
 
     for (const file of pages) {
@@ -117,6 +122,10 @@ describe('astro build against fixtures', () => {
       for (const quoted of doc.querySelectorAll('[data-quote]')) quoted.remove();
       expect(doc.text, path.basename(path.dirname(path.dirname(file)))).not.toMatch(BANNED);
     }
+
+    const database = await readPage('extensions', 'index.html');
+    for (const quoted of parse(database).querySelectorAll('[data-quote]')) quoted.remove();
+    expect(parse(database).text).not.toMatch(BANNED);
   });
 
   it('ships no client-side JavaScript on any page', async () => {
@@ -141,6 +150,59 @@ describe('astro build against fixtures', () => {
     );
   });
 
+  it('builds the landing page per the design spec sections', async () => {
+    const html = await readPage('index.html');
+    const doc = parse(html);
+    // Parsed HTML keeps raw newlines between the H1 spans; normalize like a
+    // browser does before comparing visible strings.
+    const text = doc.text.replace(/\s+/g, ' ');
+
+    for (const id of ['how-it-works', 'what-we-check', 'pricing', 'faq']) {
+      expect(doc.querySelector(`#${id}`), id).not.toBeNull();
+    }
+    expect(text).toContain('Are your Chrome');
+    expect(text).toContain('extensions safe?');
+    expect(doc.text).toContain('Built for Chrome users');
+    expect(doc.text).toContain('Add to Chrome, it');
+    expect(doc.text).toContain('See how it works');
+    expect(doc.text).toContain('Your extensions');
+    expect(text).toContain('Overall risk');
+    expect(text).toContain('Medium');
+    expect(text).toContain('1 extension worth a look');
+    expect(text).toContain('Owner, permissions, ratings & store status checked');
+
+    for (const forbidden of [
+      'No install needed',
+      'trackers',
+      '120,000',
+      '/100',
+      'Marked Safe',
+    ]) {
+      expect(text, forbidden).not.toContain(forbidden);
+    }
+  });
+
+  it('builds the extension database page', async () => {
+    const html = await readPage('extensions', 'index.html');
+    const doc = parse(html);
+
+    expect(doc.querySelector('h1')?.text).toBe('Extension database');
+    expect(doc.querySelector(`a[href="/extensions/${TAB_TIDY_ID}/tab-tidy/"]`)).not.toBeNull();
+    expect(doc.text).toContain('Old Coupons');
+    expect(doc.text).toContain('Not listed');
+  });
+
+  it('renders exactly one header naming Extension Watchdog on every page', async () => {
+    const pages = await walkIndexFiles(path.join(SITE_DIR, 'dist'));
+
+    for (const file of pages) {
+      const doc = parse(await readFile(file, 'utf8'));
+      const headers = doc.querySelectorAll('header');
+      expect(headers.length, file).toBe(1);
+      expect(headers[0]!.text, file).toContain('Extension Watchdog');
+    }
+  });
+
   it('builds the methodology page with the crawler User-Agent', async () => {
     const html = await readPage('methodology', 'index.html');
     const doc = parse(html);
@@ -163,6 +225,8 @@ describe('astro build against fixtures', () => {
 
     const sitemap = await readFile(path.join(SITE_DIR, 'dist', 'sitemap-0.xml'), 'utf8');
     expect(sitemap).toContain(`${SITE_URL}/extensions/${TAB_TIDY_ID}/tab-tidy/`);
+    expect(sitemap).toContain(`${SITE_URL}/extensions/`);
+    expect(sitemap).toContain(`${SITE_URL}/`);
   });
 
   it('builds safely when an extension name contains script-breaking markup', async () => {
@@ -194,7 +258,9 @@ describe('astro build against fixtures', () => {
     try {
       const outDir = path.join(hostileDir, 'dist');
       await buildSite({ fixtureDir: hostileDir, publicKeyHex: hostileKey, outDir });
-      const pages = await walkIndexFiles(path.join(outDir, 'extensions'));
+      const pages = await walkIndexFiles(path.join(outDir, 'extensions'), {
+        skipRootIndex: true,
+      });
       expect(pages.length).toBe(4);
 
       const hostilePage = await readFile(

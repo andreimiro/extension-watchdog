@@ -1,0 +1,78 @@
+---
+import { tileColorFor, tileLetter } from '@watchdog/brand';
+import Base from '../../layouts/Base.astro';
+import { loadSiteData } from '../../lib/data';
+import { feedPublicKeys, siteSource } from '../../lib/env';
+import { extensionPath, isEligible } from '../../lib/model';
+
+const data = await loadSiteData({
+  source: siteSource(),
+  publicKeys: feedPublicKeys(),
+  fetch,
+  eligibleOnly: isEligible,
+});
+const entries = data.feed.entries
+  .filter((entry) => isEligible(entry, data.feed))
+  .sort((a, b) => (b.latest.users ?? 0) - (a.latest.users ?? 0));
+const lastUpdated = data.feed.generatedAt.slice(0, 10);
+---
+
+<Base
+  title="Extension database"
+  description="Dated facts for every tracked Chrome extension: publisher, users, permissions and how they changed."
+  path="/extensions/"
+  dateModified={lastUpdated}
+  activeNav="database"
+>
+  <article class="page">
+    <h1>Extension database</h1>
+    <p class="page__lead">
+      Every extension the public feed tracks, with the facts Watchdog checks. Pages update daily
+      from the signed feed.
+    </p>
+
+    <div class="database">
+      {
+        entries.map((entry) => (
+          <div class="ew-row">
+            <span class:list={['ew-tile', `ew-tile--${tileColorFor(entry.id)}`]}>
+              {tileLetter(entry.name)}
+            </span>
+            <div>
+              <p>
+                <a href={extensionPath(entry.id, entry.name)}>{entry.name}</a>
+              </p>
+              <p>{entry.latest.publisher.name}</p>
+            </div>
+            <span class="database__side">
+              {entry.latest.listed ? null : <span class="ew-pill ew-pill--neutral">Not listed</span>}
+              <span class="database__users">
+                {entry.latest.users === null
+                  ? 'Unknown users'
+                  : `${entry.latest.users.toLocaleString('en-US')} users`}
+              </span>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </article>
+</Base>
+
+<style>
+  .database { display: grid; gap: var(--ew-space-2); }
+  .database a { color: var(--ew-ink); text-decoration: none; }
+  .database a:hover { color: var(--ew-brand-600); text-decoration: underline; }
+  .database__side {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ew-space-3);
+    margin-left: auto;
+    flex: none;
+  }
+  .database__users {
+    font-family: var(--ew-font-body);
+    font-size: 13px;
+    color: var(--ew-text-muted);
+  }
+</style>

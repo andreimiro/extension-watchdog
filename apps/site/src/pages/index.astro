@@ -1,8 +1,23 @@
 ---
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
-import { storeListingUrl, supportEmail } from '../lib/env';
+import {
+  FAQ_MANAGEMENT_ANSWER,
+  FAQ_MANAGEMENT_QUESTION,
+  FAQ_OPEN_SOURCE_ANSWER,
+  FAQ_OPEN_SOURCE_QUESTION,
+  FAQ_PRIVACY_ANSWER,
+  FAQ_PRIVACY_QUESTION,
+  HOW_IT_WORKS,
+  PRICING_PERSONAL,
+  PRICING_TEAMS,
+  WHAT_WE_CHECK,
+} from '../lib/copy';
+import { githubUrl } from '../lib/env';
 
 const today = new Date().toISOString().slice(0, 10);
+const checkIcons = ['refresh-cw', 'lock', 'star', 'triangle-alert', 'bell'] as const;
 ---
 
 <Base
@@ -11,180 +26,149 @@ const today = new Date().toISOString().slice(0, 10);
   path="/"
   dateModified={today}
 >
-  <article>
-    <div class="hero">
-      <div class="hero-copy">
-        <h1>Know when an installed extension changes</h1>
-        <p class="lead">
-          Extensions get sold, hijacked or copied, and the buyer inherits the users, the reviews and
-          automatic updates. Extension Watchdog alerts you when an extension you have installed changes
-          owner, gains permissions, gets much worse reviews, or disappears from the Chrome Web Store.
-        </p>
-        <p class="cta"><a href={storeListingUrl()}>Install Extension Watchdog</a></p>
-        <p class="fine">Free for individuals, forever. No account, no telemetry.</p>
-      </div>
+  <Hero />
 
-      <aside class="alert" aria-label="Example alert">
-        <p class="alert-kicker">Example alert</p>
-        <div class="alert-card">
-          <p class="alert-title"><span class="dot" aria-hidden="true"></span>Tab Tidy</p>
-          <p class="alert-body">
-            The listed publisher changed from "Jane Dev" to "New Owner LLC".
-          </p>
-          <p class="alert-date">Observed 2026-11-20</p>
-        </div>
-      </aside>
+  <section id="how-it-works" class="ew-section">
+    <h2>How it works</h2>
+    <div class="landing-cards">
+      {
+        HOW_IT_WORKS.map((card) => (
+          <div class="ew-card landing-card">
+            <span class="ew-tile ew-tile--soft">
+              <Icon name={card.icon} size={20} />
+            </span>
+            <h3>{card.title}</h3>
+            <p>{card.text}</p>
+          </div>
+        ))
+      }
     </div>
+  </section>
 
-    <section>
-      <h2>What it watches</h2>
-      <div class="watch-grid">
-        <div class="watch-cell">
-          <span class="glyph beacon" aria-hidden="true"></span>
-          <div>
-            <strong>Owner changes.</strong>
-            <p>The publisher named on the listing is not the one who built the extension you installed.</p>
+  <section id="what-we-check" class="ew-section">
+    <h2>What we check</h2>
+    <div class="check-list">
+      {
+        WHAT_WE_CHECK.map((item, index) => (
+          <div class="ew-row">
+            <span
+              class="check-list__icon"
+              style={item.warn ? 'color: var(--ew-warning-600)' : undefined}
+            >
+              <Icon name={checkIcons[index]} size={16} />
+            </span>
+            <div>
+              <p>{item.name}</p>
+              <p>{item.text}</p>
+            </div>
           </div>
-        </div>
-        <div class="watch-cell">
-          <span class="glyph beacon" aria-hidden="true"></span>
-          <div>
-            <strong>Permissions added.</strong>
-            <p>An update asks for access the previous version never had.</p>
-          </div>
-        </div>
-        <div class="watch-cell">
-          <span class="glyph beacon" aria-hidden="true"></span>
-          <div>
-            <strong>Rating drops.</strong>
-            <p>New reviews land a full star below the listing's average.</p>
-          </div>
-        </div>
-        <div class="watch-cell">
-          <span class="glyph ember" aria-hidden="true"></span>
-          <div>
-            <strong>Disappearance from the store.</strong>
-            <p>The listing is gone, but the extension keeps updating on your machine.</p>
-          </div>
-        </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="pricing" class="ew-section">
+    <h2>Pricing</h2>
+    <div class="landing-cards landing-cards--two">
+      <div class="ew-card landing-card">
+        <h3>{PRICING_PERSONAL.name}</h3>
+        <p class="landing-card__price">{PRICING_PERSONAL.price}</p>
+        <p class="landing-card__text">{PRICING_PERSONAL.text}</p>
       </div>
-    </section>
+      <div class="ew-card landing-card">
+        <div class="landing-card__heading">
+          <h3>{PRICING_TEAMS.name}</h3>
+          <span class="ew-pill ew-pill--neutral">{PRICING_TEAMS.pill}</span>
+        </div>
+        <p class="landing-card__price">{PRICING_TEAMS.price}</p>
+        <p class="landing-card__text">{PRICING_TEAMS.text}</p>
+      </div>
+    </div>
+  </section>
 
-    <section>
-      <h2>Your extension list never leaves your device</h2>
-      <p>
-        Watchdog downloads one public, signed data file and matches it against your installed
-        extensions locally. No account, no telemetry, no analytics. Team mode, which shares your
-        extension list with your own team, is strictly opt-in.
-      </p>
-    </section>
-
-    <section>
-      <h2>Why Chrome asks for "Manage your apps, extensions, and themes"</h2>
-      <p>
-        Chrome shows "Manage your apps, extensions, and themes" because Watchdog needs to read which extensions you have. It never changes them unless you click Disable.
-      </p>
-    </section>
-
-    <p class="correction">
-      Questions or corrections? Email <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a>.
-    </p>
-  </article>
-
-  <style>
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-      gap: 3.5rem;
-      align-items: start;
-    }
-    .lead { margin-top: 1.15rem; font-size: 1.15rem; line-height: 1.62; color: var(--muted); max-width: 34rem; }
-    .fine { color: var(--muted); font-size: 0.92rem; }
-
-    .alert { margin-top: 0.75rem; }
-    .alert-kicker {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin: 0 0 0.55rem;
-      text-transform: none;
-    }
-    .alert-card {
-      background: var(--panel);
-      border: 1px solid var(--panel-edge);
-      border-top: 2px solid var(--beacon);
-      border-radius: 14px;
-      padding: 1.15rem 1.3rem 1.05rem;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 122, 69, 0.05);
-    }
-    .alert-title {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 1.05rem;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-    }
-    .dot {
-      width: 0.6rem;
-      height: 0.6rem;
-      border-radius: 50%;
-      background: var(--beacon);
-      flex: none;
-      box-shadow: 0 0 10px rgba(255, 122, 69, 0.6);
-    }
-    .alert-body { margin: 0.5rem 0 0; font-size: 1rem; }
-    .alert-date { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.85rem; font-family: var(--mono); }
-
-    .watch-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem;
-      margin-top: 1.4rem;
-      max-width: 48rem;
-    }
-    .watch-cell {
-      background: var(--panel);
-      border: 1px solid var(--panel-edge);
-      border-radius: 14px;
-      padding: 1.05rem 1.15rem;
-      display: grid;
-      grid-template-columns: 1.35rem 1fr;
-      gap: 0.85rem;
-    }
-    .watch-cell p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.95rem; }
-    .glyph {
-      width: 0.62rem;
-      height: 0.62rem;
-      border-radius: 50%;
-      margin-top: 0.5rem;
-    }
-    .glyph.beacon { background: var(--beacon); box-shadow: 0 0 12px rgba(255, 122, 69, 0.45); }
-    .glyph.ember { background: var(--ember); box-shadow: 0 0 12px rgba(255, 98, 89, 0.45); }
-
-    .correction { color: var(--muted); font-size: 0.92rem; margin-top: 3.25rem; }
-
-    .cta a {
-      display: inline-block;
-      margin-top: 1.7rem;
-      padding: 0.75rem 1.5rem;
-      background: var(--beacon);
-      color: #1c1108;
-      border: 0;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 1.02rem;
-      box-shadow: 0 10px 28px rgba(255, 122, 69, 0.3);
-    }
-    .cta a:hover { filter: brightness(1.07); border-bottom: 0; }
-
-    @media (max-width: 50rem) {
-      .hero { grid-template-columns: 1fr; gap: 2.25rem; }
-      .alert { max-width: 27rem; }
-    }
-    @media (max-width: 34rem) {
-      .watch-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <section id="faq" class="ew-section">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="ew-card faq__item" open>
+        <summary>{FAQ_MANAGEMENT_QUESTION}</summary>
+        <p>{FAQ_MANAGEMENT_ANSWER}</p>
+      </details>
+      <details class="ew-card faq__item">
+        <summary>{FAQ_PRIVACY_QUESTION}</summary>
+        <p>{FAQ_PRIVACY_ANSWER}</p>
+      </details>
+      <details class="ew-card faq__item">
+        <summary>{FAQ_OPEN_SOURCE_QUESTION}</summary>
+        <p
+          set:html={FAQ_OPEN_SOURCE_ANSWER.replace(
+            'GitHub',
+            `<a href="${githubUrl()}">GitHub</a>`,
+          )}
+        />
+      </details>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .landing-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ew-space-5);
+    margin-top: var(--ew-space-6);
+  }
+  .landing-cards--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 860px;
+    margin-inline: auto;
+  }
+  .landing-card { display: grid; justify-items: start; gap: var(--ew-space-3); }
+  .landing-card h3 { margin: 0; }
+  .landing-card p { margin: 0; color: var(--ew-text-muted); }
+  .landing-card__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--ew-space-3);
+  }
+  .landing-card__price {
+    font-family: var(--ew-font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ew-ink);
+  }
+
+  .check-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ew-space-2);
+    max-width: 960px;
+    margin: var(--ew-space-6) auto 0;
+  }
+  .check-list__icon {
+    display: inline-flex;
+    color: var(--ew-text-muted);
+  }
+
+  .faq {
+    display: grid;
+    gap: var(--ew-space-3);
+    max-width: 720px;
+    margin: var(--ew-space-6) auto 0;
+  }
+  .faq__item summary {
+    cursor: pointer;
+    font-family: var(--ew-font-display);
+    font-size: var(--ew-size-h3);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ew-ink);
+  }
+  .faq__item p { margin: var(--ew-space-3) 0 0; color: var(--ew-text); }
+
+  @media (max-width: 767px) {
+    .landing-cards,
+    .landing-cards--two,
+    .check-list { grid-template-columns: 1fr; }
+  }
+</style>

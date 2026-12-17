@@ -1,0 +1,156 @@
+---
+import { presentSeverity } from '@watchdog/brand';
+import { LANDING } from '../lib/copy';
+import Icon from './Icon.astro';
+
+/** The status mapping of the real side panel (design-system section 7):
+ * one extension to review makes the overall risk Medium, gauge at 50%. */
+const { risk, gaugePos } = presentSeverity('medium');
+const riskWord = { low: 'Low', medium: 'Medium', high: 'High' }[risk];
+const riskClass = { low: 'risk--low', medium: 'risk--medium', high: 'risk--high' }[risk];
+
+const rows = [
+  {
+    tile: 'ew-tile--blue',
+    letter: 'a',
+    icon: null,
+    name: 'AdBlock Lite',
+    description: 'Blocks ads & pop-ups',
+    pill: 'No issues',
+    tone: 'ok',
+    warn: false,
+  },
+  {
+    tile: 'ew-tile--green',
+    letter: 'G',
+    icon: null,
+    name: 'Grammar Helper',
+    description: 'Writing & grammar checks',
+    pill: 'No issues',
+    tone: 'ok',
+    warn: false,
+  },
+  {
+    tile: 'ew-tile--navy',
+    letter: null,
+    icon: 'moon',
+    name: 'Dark Mode Pro',
+    description: 'Dark themes for any site',
+    pill: 'Review',
+    tone: 'warn',
+    warn: true,
+  },
+  {
+    tile: 'ew-tile--purple',
+    letter: null,
+    icon: 'scissors',
+    name: 'Screenshot Pro',
+    description: 'Capture & annotate pages',
+    pill: 'No issues',
+    tone: 'ok',
+    warn: false,
+  },
+] as const;
+---
+
+<div class="ew-card preview-card">
+  <div class="ew-card__header">
+    <span class="ew-tile ew-tile--soft"><Icon name="shield" size={20} /></span>
+    <div>
+      <p>{LANDING.previewTitle}</p>
+      <p>{LANDING.previewSubtitle}</p>
+    </div>
+    <span class="ew-pill ew-pill--ok ew-pill--dot">{LANDING.previewPill}</span>
+  </div>
+
+  <div class="preview-card__rows">
+    {
+      rows.map((row) => (
+        <div class:list={['ew-row', { 'ew-row--warn': row.warn }]}>
+          <span class:list={['ew-tile', row.tile]}>
+            {row.letter ?? <Icon name={row.icon} size={20} />}
+          </span>
+          <div>
+            <p>{row.name}</p>
+            <p>{row.description}</p>
+            <span class="ew-glyphs">
+              <Icon name="eye" size={14} />
+              <Icon name="code" size={14} />
+              {row.warn ? (
+                <span class="ew-glyph--warn">
+                  <Icon name="triangle-alert" size={14} />
+                </span>
+              ) : (
+                <Icon name="shield" size={14} />
+              )}
+            </span>
+          </div>
+          <span class:list={['ew-pill', `ew-pill--${row.tone}`]}>{row.pill}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="preview-card__risk">
+    <div class="preview-card__risk-text">
+      <p class="preview-card__label">{LANDING.riskLabel}</p>
+      <p class:list={['preview-card__risk-word', riskClass]}>{riskWord}</p>
+      <p class="preview-card__label">{LANDING.riskSub}</p>
+    </div>
+    <div class="ew-gauge preview-card__gauge" style={`--ew-gauge-pos: ${gaugePos}`}>
+      <div><span></span></div>
+      <div>
+        <span>Low</span>
+        <span>Medium</span>
+        <span>High</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ew-infobar preview-card__infobar">
+  <Icon name="shield" size={16} />
+  <span>{LANDING.infobar}</span>
+  <Icon name="chevron-right" size={16} />
+</div>
+
+<style>
+  .preview-card__rows { margin-top: var(--ew-space-4); }
+
+  .preview-card__risk {
+    display: flex;
+    align-items: center;
+    gap: var(--ew-space-5);
+    margin-top: var(--ew-space-5);
+    padding-top: var(--ew-space-4);
+    border-top: 1px solid var(--ew-border);
+  }
+  .preview-card__risk-text { display: grid; gap: var(--ew-space-1); }
+  .preview-card__label {
+    margin: 0;
+    font-family: var(--ew-font-body);
+    font-size: var(--ew-size-small-label);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ew-text-muted);
+  }
+  .preview-card__risk-word {
+    margin: 0;
+    font-family: var(--ew-font-display);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .risk--low { color: var(--ew-success-600); }
+  .risk--medium { color: var(--ew-warning-600); }
+  .risk--high { color: var(--ew-danger-700); }
+  .preview-card__gauge { width: 200px; margin-left: auto; }
+
+  .preview-card__infobar { margin-top: var(--ew-space-3); }
+
+  @media (max-width: 767px) {
+    .preview-card__gauge { width: 100%; }
+    .preview-card__risk { flex-direction: column; align-items: stretch; }
+  }
+</style>
