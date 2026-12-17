@@ -93,9 +93,9 @@ describe('selectNotifications', () => {
     ]);
   });
 
-  it('summary counts distinct extensions', () => {
+  it('summary counts distinct extensions, singular form for one', () => {
     const alerts = Array.from({ length: 5 }, (_, i) => finding({ key: `k${i}`, extensionId: 'aaaabbbbccccddddeeeeffffgggghhhh' }));
-    expect(selectNotifications(alerts, now)[0]!.message).toBe('1 extensions need your attention.');
+    expect(selectNotifications(alerts, now)[0]!.message).toBe('1 extension needs your attention.');
   });
 
   it('returns nothing for no alerts', () => {
