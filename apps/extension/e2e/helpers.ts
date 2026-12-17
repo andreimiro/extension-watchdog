@@ -31,12 +31,19 @@ export async function makeFixtureExtension(dir: string, name: string): Promise<F
   return { id, dir };
 }
 
-export type FeedServer = { url: string; close(): Promise<void> };
+export type FeedServer = {
+  url: string;
+  /** Every request path this server has served, in arrival order. */
+  paths(): string[];
+  close(): Promise<void>;
+};
 
 export async function serveFeed(port: number, feed: Feed, privateKeyHex: string): Promise<FeedServer> {
   const bytes = new TextEncoder().encode(JSON.stringify(feed));
   const signature = await signFeed(bytes, privateKeyHex);
+  const served: string[] = [];
   const server = createServer((request, response) => {
+    served.push(request.url ?? '(no url)');
     const headers = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
     if (request.url === '/v1/feed.json') {
       response.writeHead(200, headers);
@@ -53,19 +60,22 @@ export async function serveFeed(port: number, feed: Feed, privateKeyHex: string)
   const address = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${address.port}`,
+    paths: () => [...served],
     close: () =>
       new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve()))),
   };
 }
 
 export async function serveBrokenFeed(port: number): Promise<FeedServer> {
+  const served: string[] = [];
   const server = createServer((request, response) => {
+    served.push(request.url ?? '(no url)');
     const headers = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
     if (request.url === '/v1/feed.json') {
       response.writeHead(200, headers);
       response.end('{"schemaVersion":1,"generatedAt":"2026-12-10T03:00:00.000Z","entries":[],"incidents":[]}');
     } else if (request.url === '/v1/feed.json.sig') {
-      response.writeHead(200, headers);
+      response.writeHead(200, { ...headers, 'Content-Type': 'text/plain' });
       response.end('AAAA');
     } else {
       response.writeHead(404, headers);
@@ -76,6 +86,7 @@ export async function serveBrokenFeed(port: number): Promise<FeedServer> {
   const address = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${address.port}`,
+    paths: () => [...served],
     close: () =>
       new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve()))),
   };

@@ -29,4 +29,10 @@ describe('style rules (design-system section 8)', () => {
     const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
     expect(css).toContain("@import '@watchdog/brand/styles.css'");
   });
+
+  it('hides the default disclosure markers on summaries (info bar chevron only)', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/summary\s*\{[^}]*list-style:\s*none/s);
+    expect(css).toMatch(/summary::-webkit-details-marker\s*\{[^}]*display:\s*none/s);
+  });
 });

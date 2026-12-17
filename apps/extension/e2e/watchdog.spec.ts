@@ -219,11 +219,22 @@ test('loads bundled fonts, keeps network to the feed, and screenshots both surfa
     await panel.screenshot({ path: 'test-results/sidepanel.png' });
 
     // No network beyond the extension's own origin and the two feed files.
+    // The page-level listener cannot see the service worker's fetches
+    // (Playwright does not report extension SW requests on the context), so
+    // the feed server's own request log is the authority for what the
+    // background scan downloaded.
     const offenders = requests.filter(
       (url) =>
         !url.startsWith('chrome-extension://') && !url.startsWith(`http://127.0.0.1:${port}/v1/`),
     );
     expect(offenders).toEqual([]);
+    const servedPaths = [...new Set(feedServer.paths())].sort();
+    expect(servedPaths).toEqual(['/v1/feed.json', '/v1/feed.json.sig']);
+
+    // The info bar opens from the keyboard too (Enter synthesizes the click
+    // the controlled details handles).
+    await panel.locator('.ew-infobar').press('Enter');
+    await expect(panel.getByText('Notifications')).toBeVisible();
   } finally {
     await context.close();
     await feedServer.close();

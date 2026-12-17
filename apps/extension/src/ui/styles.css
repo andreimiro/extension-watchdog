@@ -141,6 +141,17 @@
   }
 }
 
+/* Summaries carry their own affordance (chevron, arrow), never the
+ * default disclosure triangle. */
+.ew-app summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.ew-app summary::-webkit-details-marker {
+  display: none;
+}
+
 /* Info bar settings body (design-system section 7). */
 .ew-app__settings-body {
   display: flex;
