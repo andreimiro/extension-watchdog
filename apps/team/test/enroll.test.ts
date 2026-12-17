@@ -145,6 +145,23 @@ describe('POST /api/enroll', () => {
     });
   });
 
+  it('enrolls exactly one device when two parallel enrollments race for the last seat', async () => {
+    const { app, e } = setup();
+    const { sessionToken, teamId } = await createTeamAndAdmin(e, 'owner@example.com');
+    const token = await createToken(app, e, sessionToken);
+
+    for (let i = 1; i <= 2; i++) {
+      const response = await postJson(app, e, '/api/enroll', { token, label: `Laptop ${i}` });
+      expect(response.status).toBe(200);
+    }
+    const [first, second] = await Promise.all([
+      postJson(app, e, '/api/enroll', { token, label: 'Laptop 3' }),
+      postJson(app, e, '/api/enroll', { token, label: 'Laptop 4' }),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([200, 402]);
+    expect([...(await allowedDeviceIds(e.DB, teamId, 3))]).toHaveLength(3);
+  });
+
   it('rejects an invalid body with 400', async () => {
     const { app, e } = setup();
     const response = await postJson(app, e, '/api/enroll', { label: 'no token' });
