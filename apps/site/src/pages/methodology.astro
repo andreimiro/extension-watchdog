@@ -17,7 +17,7 @@ const userAgent = `ExtensionWatchdogCrawler/1.0 (+${siteUrl()}/methodology)`;
 
     <div class="ew-card page__card page__prose">
       <section>
-        <h2>What we crawl</h2>
+        <h3>What we crawl</h3>
         <p>
           The Chrome Web Store listing and the CRX manifest of each tracked extension: name,
           publisher (name, website, email, verified badge), user count, rating and rating count,
@@ -27,7 +27,7 @@ const userAgent = `ExtensionWatchdogCrawler/1.0 (+${siteUrl()}/methodology)`;
       </section>
 
       <section>
-        <h2>How often</h2>
+        <h3>How often</h3>
         <p>
           A crawler runs every 15 minutes and processes the tracked listings with the oldest last
           crawl first, at a polite rate of at most a few requests per second. Each listing is
@@ -40,7 +40,7 @@ const userAgent = `ExtensionWatchdogCrawler/1.0 (+${siteUrl()}/methodology)`;
       </section>
 
       <section>
-        <h2>How changes become signals</h2>
+        <h3>How changes become signals</h3>
         <ul>
           <li>
             <strong>Owner change.</strong> The publisher name (case-insensitive), website host or
@@ -69,7 +69,7 @@ const userAgent = `ExtensionWatchdogCrawler/1.0 (+${siteUrl()}/methodology)`;
       </section>
 
       <section>
-        <h2>What these pages contain</h2>
+        <h3>What these pages contain</h3>
         <p>
           Every statement on an extension page is a dated fact from a crawl snapshot or a published
           signal. We do not review extension code, do not classify extensions as trustworthy or
@@ -78,7 +78,7 @@ const userAgent = `ExtensionWatchdogCrawler/1.0 (+${siteUrl()}/methodology)`;
       </section>
 
       <section>
-        <h2>Corrections</h2>
+        <h3>Corrections</h3>
         <p>
           Something wrong? Email <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a> and we
           will review it within 2 business days. The crawl currently runs against the
@@ -93,7 +93,7 @@ const userAgent = `ExtensionWatchdogCrawler/1.0 (+${siteUrl()}/methodology)`;
 <style>
   .page__prose { max-width: 720px; }
   .page__prose section + section { margin-top: var(--ew-space-6); }
-  .page__prose h2 { margin: 0 0 var(--ew-space-3); }
+  .page__prose h3 { margin: 0 0 var(--ew-space-3); }
   .page__prose p {
     margin: var(--ew-space-2) 0 0;
     font-family: var(--ew-font-body);

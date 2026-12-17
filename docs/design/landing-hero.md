@@ -73,9 +73,9 @@ Right column: a relative-positioned area about 560px wide holding:
    - `ew-card__header`: `ew-tile ew-tile--soft` with `shield`; title and subtitle; right slot `ew-pill ew-pill--ok ew-pill--dot` with the preview pill text.
    - 16px below: the four `ew-row`s from the table. Each row: tile; text block (name, description, then `ew-glyphs` with `eye`, `code`, and `shield`, or `triangle-alert` with `ew-glyph--warn` on row 3); flexible space; pill.
    - 20px below, after a 1px `--ew-border` top border and 16px padding: the risk footer. Left: `Overall risk` (small label), the risk word (big number style, `--ew-warning-600`), the subtitle (small label). Right: `ew-gauge` 200px wide with `--ew-gauge-pos: 50%`.
-   - 12px below: `ew-infobar` with `shield`, the info bar text, `chevron-right`.
-2. **Floating card A**, `ew-float`, absolute, top -24px, right -32px: `ew-tile ew-tile--soft` recolored with `--ew-success-100` and a `--ew-success-500` `shield-check`; two lines (14px 700 `--ew-ink`, then small label); a `--ew-success-500` `check` at the right.
-3. **Floating card B**, `ew-float`, absolute, bottom 72px, left -56px, about 150px wide: `target` in `--ew-brand-500` at top left and `trending-up` in `--ew-teal-500` at top right, then the two lines in the same styles as card A.
+   - 12px below the risk footer, still inside the card: `ew-infobar` with `shield`, the info bar text, `chevron-right`.
+2. **Floating card A**, `ew-float`, absolute, top -48px, right -32px: `ew-tile ew-tile--soft` recolored with `--ew-success-100` and a `--ew-success-500` `shield-check`; two lines (14px 700 `--ew-ink`, then small label); a `--ew-success-500` `check` at the right.
+3. **Floating card B**, `ew-float`, absolute, bottom 72px, left -130px, about 150px wide: `target` in `--ew-brand-500` at top left and `trending-up` in `--ew-teal-500` at top right, then the two lines in the same styles as card A. Card B sits far enough left that it never covers the card's text (the alternative — indenting the risk footer text — was rejected: at a 66px indent the risk word would still sit under card B's right edge).
 
 **Decoration** (`ew-blob`, `ew-dots`, `ew-sparkle`): two blobs behind the right column (`--ew-blob-blue` top right, `--ew-blob-cyan` bottom center, each about 480px wide); one 6x6 dot grid top right of the header and one bottom left of the hero (3px `--ew-dot` dots, 14px apart); four `--ew-sparkle` plus signs (10px) around the preview card.
 
@@ -93,7 +93,7 @@ The preview card is a picture of the product, so mark it inert: `aria-hidden="tr
 
 ## 7. Sections below the hero
 
-Each section: `id` as listed, 96px vertical padding, centered H2, content in the container.
+Each section: `id` as listed, 64px vertical padding, centered H2, content in the container.
 
 1. `how-it-works`: H2 `How it works`; three `ew-card`s in a row (stacked below 768px), each with an `ew-tile--soft` icon, an H3 and one sentence: `Install` (`shield-check`): `Add Watchdog to Chrome. It reads your extension list on your device.`; `Compare` (`refresh-cw`): `Every day it checks that list against a public, signed feed of store changes.`; `Get warned` (`bell`): `If an extension changes owner, gains permissions or is pulled, you get a notification.`
 2. `what-we-check`: H2 `What we check`; a 2-column list of five `ew-row`s: owner changes, new permissions, rating drops, removals from the store, known incidents, each with one sentence from PRD 01 FR-E5.

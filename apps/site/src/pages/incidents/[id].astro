@@ -39,12 +39,24 @@ const { model } = Astro.props;
     <blockquote class="page__summary" data-quote>{model.summary}</blockquote>
 
     <section class="ew-card page__card" aria-labelledby="check-heading">
-      <h2 id="check-heading">How to check if you are affected</h2>
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="circle-check" size={20} /></span>
+        <div>
+          <p id="check-heading">How to check if you are affected</p>
+          <p>{INCIDENT_STEPS.length} steps</p>
+        </div>
+      </div>
       {INCIDENT_STEPS.map((step) => <p class="page__step">{step}</p>)}
     </section>
 
-    <section class="page__section" aria-labelledby="affected-heading">
-      <h2 id="affected-heading">Extensions named in this incident</h2>
+    <section class="ew-card page__card" aria-labelledby="affected-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="target" size={20} /></span>
+        <div>
+          <p id="affected-heading">Extensions named in this incident</p>
+          <p>Named in the incident's published sources</p>
+        </div>
+      </div>
       <div class="page__rows">
         {
           model.affected.map((extension) => (
@@ -69,8 +81,13 @@ const { model } = Astro.props;
       </div>
     </section>
 
-    <section class="page__section" aria-labelledby="sources-heading">
-      <h2 id="sources-heading">Sources</h2>
+    <section class="ew-card page__card" aria-labelledby="sources-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="chevron-right" size={20} /></span>
+        <div>
+          <p id="sources-heading">Sources</p>
+        </div>
+      </div>
       <ul class="page__sources">
         {
           model.sourceUrls.map((url) => (
@@ -94,7 +111,6 @@ const { model } = Astro.props;
   }
   .page__summary {
     margin: 0;
-    max-width: 720px;
     padding: var(--ew-space-4) var(--ew-space-5);
     border-left: 3px solid var(--ew-warning-600);
     border-radius: 0 var(--ew-radius-md) var(--ew-radius-md) 0;
@@ -112,9 +128,9 @@ const { model } = Astro.props;
     line-height: 1.6;
     color: var(--ew-text);
   }
-  .page__step:first-of-type { margin-top: 0; }
+  .page__step:first-of-type { margin-top: var(--ew-space-4); }
 
-  .page__rows { display: grid; gap: var(--ew-space-2); }
+  .page__rows { display: grid; gap: var(--ew-space-2); margin-top: var(--ew-space-4); }
   .page__rows .ew-row > div > :first-child {
     font-family: var(--ew-font-body);
     font-size: 14px;
@@ -125,11 +141,10 @@ const { model } = Astro.props;
 
   .page__sources {
     list-style: none;
-    margin: 0;
+    margin: var(--ew-space-4) 0 0;
     padding: 0;
     display: grid;
     gap: var(--ew-space-2);
-    max-width: 720px;
   }
   .page__sources li {
     display: flex;

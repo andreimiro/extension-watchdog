@@ -106,12 +106,12 @@ const rows = [
       </div>
     </div>
   </div>
-</div>
 
-<div class="ew-infobar preview-card__infobar">
-  <Icon name="shield" size={16} />
-  <span>{LANDING.infobar}</span>
-  <Icon name="chevron-right" size={16} />
+  <div class="ew-infobar preview-card__infobar">
+    <Icon name="shield" size={16} />
+    <span>{LANDING.infobar}</span>
+    <Icon name="chevron-right" size={16} />
+  </div>
 </div>
 
 <style>
@@ -147,10 +147,23 @@ const rows = [
   .risk--high { color: var(--ew-danger-700); }
   .preview-card__gauge { width: 200px; margin-left: auto; }
 
-  .preview-card__infobar { margin-top: var(--ew-space-3); }
+  .preview-card__infobar { margin-top: 12px; }
 
-  @media (max-width: 767px) {
+  @media (max-width: 515px) {
+    /* Below this viewport the card's content column is narrower than the 420px
+     * stacking point, so the gauge goes full width under the risk text
+     * (design-system section 7). */
     .preview-card__gauge { width: 100%; }
     .preview-card__risk { flex-direction: column; align-items: stretch; }
+  }
+
+  @media (max-width: 767px) {
+    /* "Your extensions" must stay on one line: the text block may not shrink
+       below the title, and the pill moves to its own row when space runs out. */
+    .preview-card .ew-card__header {
+      flex-wrap: wrap;
+      row-gap: var(--ew-space-2);
+    }
+    .preview-card .ew-card__header > div > :first-child { white-space: nowrap; }
   }
 </style>

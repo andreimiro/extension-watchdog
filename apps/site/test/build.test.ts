@@ -182,6 +182,34 @@ describe('astro build against fixtures', () => {
     }
   });
 
+  it('puts the info bar inside the preview card', async () => {
+    const html = await readPage('index.html');
+    const doc = parse(html);
+
+    expect(doc.querySelector('.ew-card .ew-infobar')).not.toBeNull();
+    expect(doc.querySelector('.ew-infobar + .ew-card')).toBeNull();
+  });
+
+  it('renders inner-page card titles per the type table, not 40px H2s', async () => {
+    // Data pages: every section is a card with a card-header title.
+    const cardPages: string[][] = [
+      ['extensions', TAB_TIDY_ID, 'tab-tidy', 'index.html'],
+      ['incidents', '2026-12-coupon-affiliate-injection', 'index.html'],
+    ];
+    for (const segments of cardPages) {
+      const doc = parse(await readPage(...segments));
+      const label = segments.join('/');
+      expect(doc.querySelectorAll('h2').length, label).toBe(0);
+      expect(doc.querySelectorAll('.ew-card__header').length, label).toBeGreaterThan(0);
+    }
+    // Prose pages: subheads inside the card are h3-sized, never 40px h2s.
+    for (const page of ['methodology/index.html', 'privacy/index.html']) {
+      const doc = parse(await readPage(page));
+      expect(doc.querySelectorAll('h2').length, page).toBe(0);
+      expect(doc.querySelectorAll('h3').length, page).toBeGreaterThan(0);
+    }
+  });
+
   it('builds the extension database page', async () => {
     const html = await readPage('extensions', 'index.html');
     const doc = parse(html);

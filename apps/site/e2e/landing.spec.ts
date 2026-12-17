@@ -5,14 +5,19 @@ import { expect, test, type TestInfo } from '@playwright/test';
 
 /**
  * Landing page acceptance checks (docs/design/landing-hero.md section 9).
- * The build runs from signed fixtures (see e2e/global-setup.ts).
+ * The global setup builds from signed fixtures and starts the preview
+ * server itself, so tests can only ever run against a build this run made.
  */
 
-const only = (project: string, testInfo: TestInfo): void => {
-  test.skip(testInfo.project.name !== project, `${project} project only`);
+const SITE_ORIGIN = 'http://localhost:4390';
+
+const desktopOnly = (testInfo: TestInfo): void => {
+  test.skip(testInfo.project.name !== 'desktop', 'desktop metric');
 };
 
-const SITE_ORIGIN = 'http://localhost:4390';
+const mobileOnly = (testInfo: TestInfo): void => {
+  test.skip(testInfo.project.name !== 'mobile', 'mobile behavior');
+};
 
 /** Every "Ship" string from landing-hero.md section 2, plus section 7 copy. */
 const SHIP_STRINGS = [
@@ -80,7 +85,7 @@ const SHIP_STRINGS = [
   'GitHub',
 ] as const;
 
-/** Mockup lines the product cannot back up (landing-hero.md section 2 and 8). */
+/** Mockup lines the product cannot back up (landing-hero.md sections 2 and 8). */
 const FORBIDDEN = ['No install needed', 'trackers', '120,000', '/100', 'Marked Safe'] as const;
 
 async function bodyText(page: import('@playwright/test').Page): Promise<string> {
@@ -88,8 +93,7 @@ async function bodyText(page: import('@playwright/test').Page): Promise<string> 
 }
 
 test.describe('landing acceptance (landing-hero.md section 9)', () => {
-  test('1. text: every Ship string is present, no mockup claims', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
+  test('1. text: every Ship string is present, no mockup claims', async ({ page }) => {
     await page.goto('/');
     const text = await bodyText(page);
 
@@ -102,10 +106,7 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
     expect(text).toContain(`© ${new Date().getFullYear()} Extension Watchdog`);
   });
 
-  test('2. order: header, chip, H1, lead, buttons, trust row top to bottom', async ({
-    page,
-  }, testInfo) => {
-    only('desktop', testInfo);
+  test('2. order: header, chip, H1, lead, buttons, trust row top to bottom', async ({ page }) => {
     await page.goto('/');
 
     const y = async (selector: string): Promise<number> => {
@@ -128,7 +129,7 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
   });
 
   test('3. columns: preview card right of the H1 at 1440px', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
+    desktopOnly(testInfo);
     await page.goto('/');
 
     const h1 = await page.locator('.hero h1').boundingBox();
@@ -141,7 +142,7 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
   test('3. columns: hero stacks with the preview card below the trust row at 390px', async ({
     page,
   }, testInfo) => {
-    only('mobile', testInfo);
+    mobileOnly(testInfo);
     await page.goto('/');
 
     const trust = await page.locator('.hero .hero__trust').boundingBox();
@@ -152,16 +153,13 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
   });
 
   test('4. sizes and fonts: H1 60px, buttons 56px, brand families', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
+    desktopOnly(testInfo);
     await page.goto('/');
 
     const h1 = page.locator('.hero h1');
     await expect(h1).toHaveCSS('font-size', '60px');
     await expect(h1).toHaveCSS('line-height', '63px');
-    await expect(h1).toHaveCSS(
-      'font-family',
-      /Plus Jakarta Sans Variable/
-    );
+    await expect(h1).toHaveCSS('font-family', /Plus Jakarta Sans Variable/);
 
     const lead = page.locator('.hero .hero__lead');
     await expect(lead).toHaveCSS('font-family', /Inter Variable/);
@@ -175,13 +173,12 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
   });
 
   test('4. sizes: H1 40px at 390px', async ({ page }, testInfo) => {
-    only('mobile', testInfo);
+    mobileOnly(testInfo);
     await page.goto('/');
     await expect(page.locator('.hero h1')).toHaveCSS('font-size', '40px');
   });
 
-  test('5. colors: ink H1 and exactly one warn row', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
+  test('5. colors: ink H1 and exactly one warn row', async ({ page }) => {
     await page.goto('/');
 
     const h1Line1 = page.locator('.hero h1 span').first();
@@ -189,16 +186,13 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
 
     const rows = page.locator('.ew-row');
     const warnRows = await rows.evaluateAll((nodes) =>
-      nodes.filter(
-        (node) => getComputedStyle(node).backgroundColor === 'rgb(254, 242, 226)',
-      ),
+      nodes.filter((node) => getComputedStyle(node).backgroundColor === 'rgb(254, 242, 226)'),
     );
     expect(warnRows.length).toBe(1);
     await expect(page.locator('.ew-row--warn')).toContainText('Dark Mode Pro');
   });
 
-  test('6. fonts load locally', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
+  test('6. fonts load locally', async ({ page }) => {
     const fontRequests: string[] = [];
     page.on('request', (request) => {
       if (request.resourceType() === 'font' || request.url().includes('.woff')) {
@@ -217,14 +211,11 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
       document.fonts.check('800 60px "Plus Jakarta Sans Variable"'),
     );
     expect(displayLoaded).toBe(true);
-    const bodyLoaded = await page.evaluate(() =>
-      document.fonts.check('400 18px "Inter Variable"'),
-    );
+    const bodyLoaded = await page.evaluate(() => document.fonts.check('400 18px "Inter Variable"'));
     expect(bodyLoaded).toBe(true);
   });
 
-  test('7. accessibility: axe reports zero violations, one h1', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
+  test('7. accessibility: axe reports zero violations, one h1', async ({ page }) => {
     await page.goto('/');
 
     const results = await new AxeBuilder({ page }).analyze();
@@ -234,8 +225,7 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
     expect(h1s).toBe(1);
   });
 
-  test('8. no JavaScript beyond JSON-LD', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
+  test('8. no JavaScript beyond JSON-LD', async ({ page }) => {
     await page.goto('/');
 
     const foreignScripts = await page.evaluate(() =>
@@ -251,6 +241,148 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
     await page.goto('/');
     await page.screenshot({ path: path.join('test-results', name), fullPage: false });
     expect(existsSync(path.join('test-results', name))).toBe(true);
+  });
+
+  test('wordmark links are plain ink text, not underlined', async ({ page }) => {
+    await page.goto('/');
+    const logo = page.locator('.site-header .ew-logo');
+    await expect(logo).toHaveCSS('text-decoration-line', 'none');
+    await expect(logo).toHaveCSS('color', 'rgb(10, 22, 64)');
+  });
+});
+
+test.describe('hero metrics at 1440 (landing-hero.md section 4)', () => {
+  test.beforeEach(({}, testInfo) => {
+    desktopOnly(testInfo);
+  });
+
+  test('preview rows keep the compact row rhythm', async ({ page }) => {
+    await page.goto('/');
+    const rows = page.locator('.preview-card__rows .ew-row');
+    await expect(rows).toHaveCount(4);
+    for (const row of await rows.all()) {
+      const box = await row.boundingBox();
+      expect(box?.height, 'row height').toBeLessThanOrEqual(90);
+    }
+  });
+
+  test('the info bar sits inside the preview card', async ({ page }) => {
+    await page.goto('/');
+    const inside = await page.evaluate(() => {
+      const bar = document.querySelector('.ew-infobar');
+      return bar ? bar.closest('.ew-card') !== null : false;
+    });
+    expect(inside).toBe(true);
+  });
+
+  test('floating card A clears the card header', async ({ page }) => {
+    await page.goto('/');
+    const cardA = page.locator('.hero-float--a');
+    await expect(cardA).toHaveCSS('top', '-48px');
+
+    const overlap = await page.evaluate(() => {
+      const a = document.querySelector('.hero-float--a')!.getBoundingClientRect();
+      const pill = document.querySelector('.preview-card .ew-card__header .ew-pill')!;
+      const p = pill.getBoundingClientRect();
+      return a.left < p.right && p.left < a.right && a.top < p.bottom && p.top < a.bottom;
+    });
+    expect(overlap).toBe(false);
+  });
+
+  test('floating card B clears the risk footer text', async ({ page }) => {
+    await page.goto('/');
+    const cardB = page.locator('.hero-float--b');
+    await expect(cardB).toHaveCSS('left', '-130px');
+
+    const overlap = await page.evaluate(() => {
+      const b = document.querySelector('.hero-float--b')!.getBoundingClientRect();
+      const risk = document.querySelector('.preview-card__risk-text')!.getBoundingClientRect();
+      return b.left < risk.right && risk.left < b.right && b.top < risk.bottom && risk.top < b.bottom;
+    });
+    expect(overlap).toBe(false);
+  });
+
+  test('the risk footer sits 20px below the last preview row', async ({ page }) => {
+    await page.goto('/');
+    const spacing = await page.evaluate(() => {
+      const rows = document.querySelectorAll('.preview-card__rows .ew-row');
+      const risk = document.querySelector('.preview-card__risk');
+      if (rows.length === 0 || !risk) return null;
+      const last = rows[rows.length - 1]!.getBoundingClientRect();
+      return risk.getBoundingClientRect().top - last.bottom;
+    });
+    expect(spacing).not.toBeNull();
+    expect(spacing!).toBeGreaterThanOrEqual(19);
+    expect(spacing!).toBeLessThanOrEqual(21);
+  });
+
+  test('sections use the corrected 64px padding', async ({ page }) => {
+    await page.goto('/');
+    const section = page.locator('#how-it-works');
+    await expect(section).toHaveCSS('padding-top', '64px');
+    await expect(section).toHaveCSS('padding-bottom', '64px');
+  });
+
+  test('trust labels fit on one line', async ({ page }) => {
+    await page.goto('/');
+    const labels = page.locator('.hero .hero__trust-label');
+    await expect(labels).toHaveCount(3);
+    for (const label of await labels.all()) {
+      const box = await label.boundingBox();
+      expect(box?.height, 'single line').toBeLessThanOrEqual(21);
+    }
+  });
+
+  test('the two pricing cards style their prices identically, in ink', async ({ page }) => {
+    await page.goto('/');
+    const styles = await page.evaluate(() =>
+      [...document.querySelectorAll('.landing-card__price')].map((node) => {
+        const computed = getComputedStyle(node);
+        return `${computed.fontSize}/${computed.fontWeight}/${computed.color}`;
+      }),
+    );
+    expect(styles.length).toBe(2);
+    expect(styles[0]).not.toBe('');
+    expect(styles[0]).toBe(styles[1]);
+    expect(styles[0]).toMatch(/rgb\(10, 22, 64\)/);
+  });
+});
+
+test.describe('mobile header and card at 390px', () => {
+  test.beforeEach(({}, testInfo) => {
+    mobileOnly(testInfo);
+  });
+
+  test('shows the wordmark and moves the CTA into the menu', async ({ page }) => {
+    await page.goto('/');
+
+    const wordmark = page.locator('.site-header .ew-logo__wordmark');
+    const wordmarkBox = await wordmark.boundingBox();
+    expect(wordmarkBox?.height ?? 0).toBeGreaterThan(0);
+
+    await expect(page.locator('.site-header__cta')).toBeHidden();
+    await expect(page.locator('.site-menu__nav')).toContainText('Add to Chrome');
+  });
+
+  test('the preview card title fits on one line', async ({ page }) => {
+    await page.goto('/');
+    const title = page.locator('.preview-card .ew-card__header > div > :first-child');
+    const box = await title.boundingBox();
+    expect(box?.height, 'single line').toBeLessThanOrEqual(21);
+  });
+
+  test('the risk gauge stacks only below the 420px stacking point', async ({ page }) => {
+    await page.goto('/');
+    const risk = page.locator('.preview-card__risk');
+
+    // 390px viewport: the panel is under 420px, gauge under the text.
+    await expect(risk).toHaveCSS('flex-direction', 'column');
+    const stackedWidth = (await page.locator('.preview-card__gauge').boundingBox())?.width;
+    expect(stackedWidth).toBeGreaterThan(250);
+
+    // 600px viewport: the panel is wider than 420px, gauge back beside the text.
+    await page.setViewportSize({ width: 600, height: 900 });
+    await expect(risk).toHaveCSS('flex-direction', 'row');
   });
 });
 
@@ -273,60 +405,42 @@ test.describe('no horizontal overflow', () => {
   });
 });
 
-test.describe('hero decorations and spacing (landing-hero.md section 4)', () => {
-  test.beforeEach(({}, testInfo) => {
-    only('desktop', testInfo);
-  });
+test.describe('layout invariants across pages', () => {
+  test('the footer is pinned to the viewport bottom on a short page', async ({ page }, testInfo) => {
+    desktopOnly(testInfo);
+    await page.goto('/incidents/');
 
-  test('floating card B stacks its icon pair above its text', async ({ page }) => {
-    await page.goto('/');
-    const icons = page.locator('.hero-float--b .hero-float__icons > span');
-    await expect(icons).toHaveCount(2);
-
-    const boxes = await icons.evaluateAll((nodes) =>
-      nodes.map((node) => {
-        const rect = node.getBoundingClientRect();
-        return { x: rect.x, width: rect.width, bottom: rect.bottom };
-      }),
-    );
-    expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x + boxes[0]!.width + 20);
-
-    const title = await page.locator('.hero-float--b .hero-float__title').boundingBox();
-    expect(title).not.toBeNull();
-    expect(title!.y).toBeGreaterThanOrEqual(Math.max(boxes[0]!.bottom, boxes[1]!.bottom));
-  });
-
-  test('the risk footer sits 20px below the last preview row', async ({ page }) => {
-    await page.goto('/');
-    const spacing = await page.evaluate(() => {
-      const rows = document.querySelectorAll('.preview-card__rows .ew-row');
-      const risk = document.querySelector('.preview-card__risk');
-      if (rows.length === 0 || !risk) return null;
-      const last = rows[rows.length - 1]!.getBoundingClientRect();
-      return risk.getBoundingClientRect().top - last.bottom;
+    const footerBottom = await page.evaluate(() => {
+      const footer = document.querySelector('.site-footer');
+      return footer ? footer.getBoundingClientRect().bottom : 0;
     });
-    expect(spacing).not.toBeNull();
-    expect(spacing!).toBeGreaterThanOrEqual(19);
-    expect(spacing!).toBeLessThanOrEqual(21);
+    expect(footerBottom).toBeGreaterThanOrEqual(900);
   });
-});
 
-test.describe('extension page (built from fixtures)', () => {
-  test('renders the Tab Tidy facts page and saves a screenshot', async ({ page }, testInfo) => {
-    only('desktop', testInfo);
-    const { TAB_TIDY_ID } = await import('../test/fixtures/make-fixtures');
-    await page.goto(`/extensions/${TAB_TIDY_ID}/tab-tidy/`);
-    await expect(page.locator('h1')).toContainText('Is Tab Tidy safe?');
-    await expect(page.locator('.ew-row--warn')).toHaveCount(0);
-    await expect(page.locator('.ew-pill--danger')).toContainText('Every website');
-    await page.screenshot({ path: path.join('test-results', 'extension-1440.png'), fullPage: false });
-    expect(existsSync(path.join('test-results', 'extension-1440.png'))).toBe(true);
+  test('the incident page keeps a visible gap between every block', async ({ page }, testInfo) => {
+    desktopOnly(testInfo);
+    await page.goto('/incidents/2026-12-coupon-affiliate-injection/');
+
+    const gaps = await page.evaluate(() => {
+      const blocks = [...document.querySelectorAll('.page > *')].map((node) => {
+        const rect = node.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom };
+      });
+      return blocks
+        .slice(1)
+        .map((block, index) => block.top - blocks[index]!.bottom)
+        .filter((gap) => gap > -1);
+    });
+    expect(gaps.length).toBeGreaterThan(3);
+    for (const gap of gaps) {
+      expect(gap).toBeGreaterThanOrEqual(16);
+    }
   });
 });
 
 test.describe('responsive below 768px (landing-hero.md section 5)', () => {
   test.beforeEach(({}, testInfo) => {
-    only('mobile', testInfo);
+    mobileOnly(testInfo);
   });
 
   test('hero buttons are full width and stacked', async ({ page }) => {
@@ -369,5 +483,18 @@ test.describe('responsive below 768px (landing-hero.md section 5)', () => {
         await expect(node, selector).toBeHidden();
       }
     }
+  });
+});
+
+test.describe('extension page (built from fixtures)', () => {
+  test('renders the Tab Tidy facts page and saves a screenshot', async ({ page }, testInfo) => {
+    desktopOnly(testInfo);
+    const { TAB_TIDY_ID } = await import('../test/fixtures/make-fixtures');
+    await page.goto(`/extensions/${TAB_TIDY_ID}/tab-tidy/`);
+    await expect(page.locator('h1')).toContainText('Is Tab Tidy safe?');
+    await expect(page.locator('.ew-row--warn')).toHaveCount(0);
+    await expect(page.locator('.ew-pill--danger')).toContainText('Every website');
+    await page.screenshot({ path: path.join('test-results', 'extension-1440.png'), fullPage: false });
+    expect(existsSync(path.join('test-results', 'extension-1440.png'))).toBe(true);
   });
 });

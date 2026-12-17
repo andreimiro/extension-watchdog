@@ -17,7 +17,7 @@ const today = new Date().toISOString().slice(0, 10);
 
     <div class="ew-card page__card page__prose">
       <section>
-        <h2>The extension</h2>
+        <h3>The extension</h3>
         <ul>
           <li>
             Your list of installed extensions never leaves your device. The extension downloads
@@ -40,7 +40,7 @@ const today = new Date().toISOString().slice(0, 10);
       </section>
 
       <section>
-        <h2>This website</h2>
+        <h3>This website</h3>
         <p>
           This site serves static pages and sets no cookies. It contains no third-party scripts
           and tracks nothing itself.
@@ -48,7 +48,7 @@ const today = new Date().toISOString().slice(0, 10);
       </section>
 
       <section>
-        <h2>Contact</h2>
+        <h3>Contact</h3>
         <p>
           Questions about this policy? Email
           <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a> and we will review it within 2
@@ -68,7 +68,7 @@ const today = new Date().toISOString().slice(0, 10);
   }
   .page__prose { max-width: 720px; }
   .page__prose section + section { margin-top: var(--ew-space-6); }
-  .page__prose h2 { margin: 0 0 var(--ew-space-3); }
+  .page__prose h3 { margin: 0 0 var(--ew-space-3); }
   .page__prose p,
   .page__prose li {
     margin: var(--ew-space-2) 0 0;

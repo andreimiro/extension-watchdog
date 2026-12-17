@@ -23,6 +23,14 @@ export const ICON_NAMES = [
   'star',
   'refresh-cw',
   'bell',
+  'database',
+  'cookie',
+  'app-window',
+  'mouse-pointer-click',
+  'globe',
+  'clock',
+  'puzzle',
+  'panel-right',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

@@ -133,7 +133,7 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
     gap: var(--ew-space-7);
     align-items: center;
     padding-top: var(--ew-space-8);
-    padding-bottom: var(--ew-space-9);
+    padding-bottom: var(--ew-space-8);
   }
 
   .hero__copy { position: relative; display: grid; justify-items: start; }
@@ -187,7 +187,7 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
 
   .hero__trust {
     display: flex;
-    gap: var(--ew-space-5);
+    gap: var(--ew-space-4);
     margin-top: var(--ew-space-5);
   }
   .hero__trust-item { display: inline-flex; align-items: center; gap: var(--ew-space-2); }
@@ -195,8 +195,9 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
   .hero__trust-icon--brand { color: var(--ew-brand-500); }
   .hero__trust-label {
     font-family: var(--ew-font-body);
-    font-size: 14px;
+    font-size: var(--ew-size-small-label);
     color: var(--ew-text-muted);
+    white-space: nowrap;
   }
 
   .hero__preview { position: relative; display: grid; justify-items: center; }
@@ -209,10 +210,10 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
     align-items: center;
     gap: var(--ew-space-3);
   }
-  .hero-float--a { top: -24px; right: -32px; }
+  .hero-float--a { top: -48px; right: -32px; }
   .hero-float--b {
     bottom: 72px;
-    left: -56px;
+    left: -130px;
     width: 150px;
     flex-direction: column;
     align-items: stretch;

@@ -5,6 +5,7 @@ import { CORRECTION_NOTICE, CTA_TEXT, EXTENSION_TITLE_SUFFIX, FLAG_LABELS } from
 import { loadSiteData } from '../../../lib/data';
 import { feedPublicKeys, siteSource, storeListingUrl, supportEmail } from '../../../lib/env';
 import { extensionPageModel, isEligible, type ExtensionPageModel } from '../../../lib/model';
+import { permissionIcon } from '../../../lib/permissions';
 
 export async function getStaticPaths() {
   const data = await loadSiteData({
@@ -30,7 +31,8 @@ const rating =
   model.rating === null
     ? 'Unknown'
     : `${model.rating} out of 5 (${model.ratingCount === null ? 'unknown count of' : model.ratingCount.toLocaleString('en-US')} ratings)`;
-const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
+// Flagged permissions show what makes them flagged; the rest show their type.
+const flagIcon = { broad: 'eye', sensitive: 'lock' } as const;
 ---
 
 <Base
@@ -46,7 +48,13 @@ const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
     <p class="page__lead">{model.description}</p>
 
     <section class="ew-card page__card" aria-labelledby="facts-heading">
-      <h2 id="facts-heading">Facts</h2>
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="shield" size={20} /></span>
+        <div>
+          <p id="facts-heading">Facts</p>
+          <p>From the public signed feed</p>
+        </div>
+      </div>
       <dl class="facts">
         <div class="facts__item">
           <dt>Publisher</dt>
@@ -88,7 +96,13 @@ const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
     </section>
 
     <section class="ew-card page__card" aria-labelledby="timeline-heading">
-      <h2 id="timeline-heading">Timeline</h2>
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="refresh-cw" size={20} /></span>
+        <div>
+          <p id="timeline-heading">Timeline</p>
+          <p>{model.timeline.length} recorded changes</p>
+        </div>
+      </div>
       <ol class="timeline">
         {
           model.timeline.map((item) => (
@@ -101,14 +115,23 @@ const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
       </ol>
     </section>
 
-    <section class="page__section" aria-labelledby="access-heading">
-      <h2 id="access-heading">What it can access</h2>
+    <section class="ew-card page__card" aria-labelledby="access-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="lock" size={20} /></span>
+        <div>
+          <p id="access-heading">What it can access</p>
+          <p>{model.permissions.length} permissions in the last manifest</p>
+        </div>
+      </div>
       <div class="page__rows">
         {
           model.permissions.map((permission) => (
             <div class="ew-row">
               <span class="page__row-icon">
-                <Icon name={permission.flag ? flagIcon[permission.flag] : 'code'} size={16} />
+                <Icon
+                  name={permission.flag ? flagIcon[permission.flag] : permissionIcon(permission.name)}
+                  size={16}
+                />
               </span>
               <div>
                 <p><code>{permission.name}</code></p>
@@ -132,7 +155,13 @@ const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
     {
       model.incidents.length > 0 && (
         <section class="ew-card page__card" aria-labelledby="incidents-heading">
-          <h2 id="incidents-heading">Incidents</h2>
+          <div class="ew-card__header">
+            <span class="ew-tile ew-tile--soft"><Icon name="triangle-alert" size={20} /></span>
+            <div>
+              <p id="incidents-heading">Incidents</p>
+              <p>{model.incidents.length} published reports name this extension</p>
+            </div>
+          </div>
           <div class="page__rows">
             {model.incidents.map((incident) => (
               <div class="ew-row">
@@ -168,7 +197,7 @@ const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--ew-space-4);
-    margin: 0;
+    margin: var(--ew-space-4) 0 0;
   }
   .facts__item dt {
     font-family: var(--ew-font-body);
@@ -199,7 +228,7 @@ const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
 
   .timeline {
     list-style: none;
-    margin: 0;
+    margin: var(--ew-space-4) 0 0;
     padding: 0;
     display: grid;
     gap: var(--ew-space-3);
@@ -222,7 +251,7 @@ const flagIcon = { broad: 'eye', sensitive: 'lock', null: 'code' } as const;
     color: var(--ew-text);
   }
 
-  .page__rows { display: grid; gap: var(--ew-space-2); }
+  .page__rows { display: grid; gap: var(--ew-space-2); margin-top: var(--ew-space-4); }
   /* Rows whose text block holds a single line: keep the name style. */
   .page__rows .ew-row > div > :first-child {
     font-family: var(--ew-font-body);
