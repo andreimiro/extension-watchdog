@@ -1,4 +1,13 @@
-import { storeUrl, type Finding, type LocalSnapshot } from '@watchdog/core';
+import {
+  BROAD_HOST_PATTERNS,
+  SENSITIVE_PERMISSIONS,
+  storeUrl,
+  type Finding,
+  type LocalSnapshot,
+} from '@watchdog/core';
+import { presentSeverity, tileColorFor, tileLetter } from '@watchdog/brand';
+import { Icon } from './Icon';
+import { severityLabel, worstSeverity } from './StatusHeader';
 import { strings } from './strings';
 
 type Props = {
@@ -10,43 +19,85 @@ type Props = {
   onDismiss: (key: string) => void;
 };
 
+/** One extension row (design-system section 7): tile, name, glyphs, pill. */
 export function ExtensionCard({ snapshot, findings, covered, onDisable, onOpenStore, onDismiss }: Props) {
+  const worst = worstSeverity(findings);
+  const { tone, risk } = presentSeverity(worst ?? 'ok');
+  const rowTone = risk === 'medium' ? 'ew-row--warn' : risk === 'high' ? 'ew-row--danger' : '';
+  const versionLine =
+    strings.card.version(snapshot.version) +
+    (snapshot.enabled ? '' : ` · ${strings.card.disabled}`);
+  const broad = snapshot.hostPermissions.some((permission) =>
+    BROAD_HOST_PATTERNS.includes(permission),
+  );
+  const sensitive = snapshot.permissions.some((permission) =>
+    SENSITIVE_PERMISSIONS.includes(permission),
+  );
+  const canDisable = snapshot.enabled && snapshot.mayDisable;
+
   return (
-    <article class="card" data-testid="extension-card" data-name={snapshot.name}>
-      <header class="card__header">
-        <h2 class="card__name">{snapshot.name}</h2>
-        <span class="card__version">v{snapshot.version}</span>
-        {!snapshot.enabled && <span class="card__label">{strings.card.disabled}</span>}
-      </header>
+    <article class="ew-app__card" data-testid="extension-card" data-name={snapshot.name}>
+      <div class={`ew-row${rowTone ? ` ${rowTone}` : ''}`}>
+        <span class={`ew-tile ew-tile--${tileColorFor(snapshot.id)}`}>{tileLetter(snapshot.name)}</span>
+        <div>
+          <p class="ew-app__row-name">{snapshot.name}</p>
+          <p class="ew-app__row-desc">{versionLine}</p>
+          {!covered && <p class="ew-app__row-desc">{strings.card.notCovered}</p>}
+        </div>
+        <span class="ew-glyphs">
+          {broad && <Icon name="eye" label={strings.card.allWebsites} />}
+          {sensitive && <Icon name="code" label={strings.card.sensitivePermissions} />}
+          {tone === 'warn' || tone === 'danger' ? (
+            <span class="ew-glyph--warn">
+              <Icon name="triangle-alert" />
+            </span>
+          ) : (
+            <Icon name="shield" />
+          )}
+        </span>
+        <span class={`ew-pill ew-pill--${tone}`}>{severityLabel(worst)}</span>
+      </div>
 
       {findings.length > 0 && (
-        <ul class="card__findings">
+        <div class="ew-app__findings">
           {findings.map((finding) => (
-            <li key={finding.key} class={`finding finding--${finding.severity}`}>
-              <strong class="finding__title">{finding.title}</strong>
-              <p class="finding__detail">{finding.detail}</p>
-              <button type="button" class="button button--ghost" onClick={() => onDismiss(finding.key)}>
+            <div key={finding.key} class="ew-app__finding">
+              <strong class="ew-app__finding-title">{finding.title}</strong>
+              <p class="ew-app__finding-detail">{finding.detail}</p>
+              <button
+                type="button"
+                class="ew-btn ew-btn--sm ew-btn--ghost"
+                onClick={() => onDismiss(finding.key)}
+              >
                 {strings.card.dismiss}
               </button>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
 
-      {!covered && <p class="card__note">{strings.card.notCovered}</p>}
-
-      <footer class="card__actions">
-        {snapshot.enabled && snapshot.mayDisable && (
-          <button type="button" class="button" onClick={() => onDisable(snapshot.id)}>
-            {strings.card.disable}
-          </button>
-        )}
-        {snapshot.fromStore && (
-          <button type="button" class="button button--ghost" onClick={() => onOpenStore(storeUrl(snapshot.id))}>
-            {strings.card.openStore}
-          </button>
-        )}
-      </footer>
+      {(canDisable || snapshot.fromStore) && (
+        <div class="ew-app__actions">
+          {canDisable && (
+            <button
+              type="button"
+              class="ew-btn ew-btn--sm ew-btn--primary"
+              onClick={() => onDisable(snapshot.id)}
+            >
+              {strings.card.disable}
+            </button>
+          )}
+          {snapshot.fromStore && (
+            <button
+              type="button"
+              class="ew-btn ew-btn--sm ew-btn--secondary"
+              onClick={() => onOpenStore(storeUrl(snapshot.id))}
+            >
+              {strings.card.openStore}
+            </button>
+          )}
+        </div>
+      )}
     </article>
   );
 }

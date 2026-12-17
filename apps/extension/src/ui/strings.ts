@@ -1,6 +1,22 @@
 export const strings = {
   productName: 'Extension Watchdog',
 
+  cardTitle: 'Your extensions',
+  installedCount: (n: number) => `${n} installed`,
+  lastCheck: (relative: string) => `Last check: ${relative}`,
+  neverChecked: 'Never checked',
+
+  overallRisk: 'Overall risk',
+  riskWord: { low: 'Low', medium: 'Medium', high: 'High' } as const,
+  gaugeLabels: { low: 'Low', medium: 'Medium', high: 'High' } as const,
+  pill: {
+    ok: 'No issues',
+    info: 'Note',
+    medium: 'Review',
+    high: 'Needs attention',
+    critical: 'Act now',
+  } as const,
+
   header: {
     allClear: (n: number) => `All clear. No warning signs in your ${n} extensions.`,
     infoOnly: (k: number) => `No warning signs. ${k} notes to review.`,
@@ -15,11 +31,14 @@ export const strings = {
   },
 
   card: {
+    version: (v: string) => `Version ${v}`,
     disabled: 'Disabled',
     disable: 'Disable',
     openStore: 'Open store page',
     dismiss: 'Dismiss',
     notCovered: 'Not tracked by the feed yet. Local permission checks still apply.',
+    allWebsites: 'Can read and change all websites',
+    sensitivePermissions: 'Has sensitive permissions',
   },
 
   sections: {
@@ -29,7 +48,7 @@ export const strings = {
   settings: {
     title: 'Settings',
     notifications: 'Notifications',
-    rescan: 'Rescan now',
+    rescan: 'Rescan',
   },
 
   team: {
@@ -56,7 +75,7 @@ export const strings = {
 
   ratingAsk: {
     text: 'Was this useful? A rating helps others find it.',
-    link: 'Rate Extension Watchdog',
-    dismiss: 'Not now',
+    link: 'Rate it',
+    dismiss: 'Dismiss',
   },
 } as const;

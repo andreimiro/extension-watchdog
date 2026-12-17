@@ -13,6 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@watchdog/brand": "workspace:*",
     "@watchdog/core": "workspace:*",
     "preact": "^10.29.8"
   },
