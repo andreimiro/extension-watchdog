@@ -145,13 +145,14 @@ authRoutes.post('/login', async (c) => {
 authRoutes.get('/auth/callback', async (c) => {
   const token = c.req.query('token') ?? '';
   const tokenHash = await hashToken(token);
-  const row = await c.env.DB.prepare(
-    'SELECT admin_id, expires_at, used_at FROM magic_links WHERE token_hash = ?',
-  )
-    .bind(tokenHash)
-    .first<{ admin_id: string; expires_at: string; used_at: string | null }>();
   const now = c.get('deps').now();
-  if (!row || row.used_at !== null || Date.parse(row.expires_at) <= now.getTime()) {
+  // Single-statement claim: two parallel logins cannot both consume one link.
+  const claim = await c.env.DB.prepare(
+    'UPDATE magic_links SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
+  )
+    .bind(now.toISOString(), tokenHash, now.toISOString())
+    .run();
+  if (claim.meta.changes !== 1) {
     return c.html(
       <Layout title="Link expired — Extension Watchdog">
         <ExpiredLinkPage />
@@ -159,9 +160,17 @@ authRoutes.get('/auth/callback', async (c) => {
       400,
     );
   }
-  await c.env.DB.prepare('UPDATE magic_links SET used_at = ? WHERE token_hash = ?')
-    .bind(now.toISOString(), tokenHash)
-    .run();
+  const row = await c.env.DB.prepare('SELECT admin_id FROM magic_links WHERE token_hash = ?')
+    .bind(tokenHash)
+    .first<{ admin_id: string }>();
+  if (!row) {
+    return c.html(
+      <Layout title="Link expired — Extension Watchdog">
+        <ExpiredLinkPage />
+      </Layout>,
+      400,
+    );
+  }
   const session = await createSession(c.env.DB, row.admin_id, now);
   setSessionCookie(c, session);
   return c.redirect('/app');
