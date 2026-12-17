@@ -180,8 +180,8 @@ test('loads bundled fonts, keeps network to the feed, and screenshots both surfa
     expect(riskWord.fontSize).toBe('20px');
     expect(riskWord.color).toBe('rgb(168, 112, 15)'); // --ew-warning-600
     expect(
-      await page.evaluate(() => getComputedStyle(document.querySelector('.ew-row--warn')!).backgroundColor),
-    ).toBe('rgb(254, 242, 226)'); // --ew-warning-50
+      await page.evaluate(() => getComputedStyle(document.querySelector('.ew-app__card--warn')!).backgroundColor),
+    ).toBe('rgb(254, 242, 226)'); // --ew-warning-50 on the whole flagged block
     // Gauge marker at 50%: Chromium resolves the percentage against the
     // 200px track, so the used position is 100px from the left edge.
     const gauge = await page.evaluate(() => ({

@@ -35,4 +35,32 @@ describe('style rules (design-system section 8)', () => {
     expect(css).toMatch(/summary\s*\{[^}]*list-style:\s*none/s);
     expect(css).toMatch(/summary::-webkit-details-marker\s*\{[^}]*display:\s*none/s);
   });
+
+  it('the card lays out its sections with the space scale', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/\.ew-app \.ew-card\s*\{[^}]*gap:\s*var\(--ew-space-4\)/s);
+  });
+
+  it('the dashboard page isolates the stacking and sinks the blobs behind content', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/\.ew-app--dashboard\s*\{[^}]*isolation:\s*isolate/s);
+    expect(css).toMatch(/\.ew-app__backdrop\s*\{[^}]*z-index:\s*-1/s);
+  });
+
+  it('the risk footer stacks below 420px, not 360px (human correction)', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/@media\s*\(max-width:\s*419px\)/);
+  });
+
+  it('quiet and settings summaries rotate their chevron when open', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/\.ew-app__quiet\[open\][^{]*\{[^}]*rotate\(180deg\)/s);
+    expect(css).toMatch(/\.ew-app__settings\[open\][^{]*\{[^}]*rotate\(180deg\)/s);
+  });
+
+  it('the settings body keeps its controls at their natural width', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/\.ew-app__settings-body\s*\{[^}]*align-items:\s*flex-start/s);
+    expect(css).toMatch(/\.ew-app__team-form\s*\{[^}]*align-items:\s*flex-start/s);
+  });
 });

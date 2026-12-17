@@ -12,13 +12,21 @@
   padding: var(--ew-space-3);
 }
 
+/* The dashboard page: full width, with the content column centered and the
+ * decorative blobs held behind it in their own backdrop layer. */
 .ew-app--dashboard {
   position: relative;
-  max-width: 760px;
+  isolation: isolate;
   min-height: 100vh;
-  margin: 0 auto;
   padding: var(--ew-space-6) var(--ew-space-4);
-  overflow: clip;
+}
+
+.ew-app__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .ew-app__blob--blue {
@@ -33,6 +41,12 @@
   background: var(--ew-blob-cyan);
 }
 
+.ew-app__page-header,
+.ew-app__page-body {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
 .ew-app__page-header {
   margin-bottom: var(--ew-space-5);
 }
@@ -41,6 +55,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--ew-space-3);
+}
+
+/* One card, spaced sections (header, rows, risk footer, info bar). */
+.ew-app .ew-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-4);
 }
 
 .ew-app__card-title,
@@ -54,6 +75,43 @@
   gap: var(--ew-space-2);
 }
 
+/* An extension block: the row plus its findings and actions share one
+ * tinted, bordered block; the row itself carries no border. */
+.ew-app__card {
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-md);
+}
+
+.ew-app__card .ew-row {
+  border: none;
+  background: none;
+  flex-wrap: wrap;
+}
+
+.ew-app__card:has(.ew-app__findings),
+.ew-app__card:has(.ew-app__actions) {
+  padding-bottom: var(--ew-space-3);
+}
+
+.ew-app__card--warn {
+  border-color: var(--ew-warning-50);
+  background: var(--ew-warning-50);
+}
+
+.ew-app__card--danger {
+  border-color: var(--ew-danger-50);
+  background: var(--ew-danger-50);
+}
+
+/* The text column keeps room for the name so the pill can wrap below. */
+.ew-app .ew-row > :nth-child(2) {
+  min-width: 150px;
+}
+
+.ew-app .ew-row .ew-pill {
+  margin-left: auto;
+}
+
 .ew-app__row-name,
 .ew-app__row-desc {
   margin: 0;
@@ -64,17 +122,88 @@
   color: var(--ew-text-muted);
 }
 
-.ew-app__quiet > summary {
+/* Findings and actions align with the row's text column: row padding,
+ * tile width, row gap. */
+.ew-app__findings,
+.ew-app__actions {
+  padding-left: calc(var(--ew-space-3) + 36px + var(--ew-space-3));
+  margin-top: var(--ew-space-2);
+}
+
+.ew-app__findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-2);
+}
+
+.ew-app__finding {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.ew-app__finding-title {
+  font-family: var(--ew-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ew-ink);
+}
+
+.ew-app__finding-detail {
+  margin: 0;
+  font-size: var(--ew-size-body);
+  color: var(--ew-text-muted);
+}
+
+.ew-app__finding .ew-btn {
+  padding-left: 0;
+}
+
+.ew-app__actions {
+  display: flex;
+  gap: var(--ew-space-2);
+}
+
+.ew-btn--sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Summaries carry their own affordance (chevron), never the default
+ * disclosure triangle. */
+.ew-app summary {
   cursor: pointer;
+  list-style: none;
+}
+
+.ew-app summary::-webkit-details-marker {
+  display: none;
+}
+
+.ew-app__quiet > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
   color: var(--ew-text-muted);
   font-size: var(--ew-size-body);
+}
+
+.ew-app__quiet > summary > :last-child {
+  margin-left: auto;
+}
+
+.ew-app__quiet[open] summary .ew-icon svg,
+.ew-app__settings[open] .ew-infobar > :last-child svg {
+  transform: rotate(180deg);
 }
 
 .ew-app__quiet .ew-app__rows {
   margin-top: var(--ew-space-2);
 }
 
-/* Risk footer (design-system section 7): top border, word left, gauge right. */
+/* Risk footer (design-system section 7): top border, word left, gauge right;
+ * stacked below 420px (human correction, 2026-12-17). */
 .ew-app__risk {
   display: flex;
   align-items: center;
@@ -130,7 +259,7 @@
   width: 200px;
 }
 
-@media (max-width: 359px) {
+@media (max-width: 419px) {
   .ew-app__risk {
     flex-direction: column;
     align-items: stretch;
@@ -141,27 +270,21 @@
   }
 }
 
-/* Summaries carry their own affordance (chevron, arrow), never the
- * default disclosure triangle. */
-.ew-app summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.ew-app summary::-webkit-details-marker {
-  display: none;
-}
-
 /* Info bar settings body (design-system section 7). */
 .ew-app__settings-body {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--ew-space-2);
   padding-top: var(--ew-space-3);
 }
 
 .ew-app__settings-title {
   margin: 0;
+  font-family: var(--ew-font-body);
+  font-size: var(--ew-size-small-label);
+  font-weight: 600;
+  color: var(--ew-text-muted);
 }
 
 .ew-app__settings-note {
@@ -176,9 +299,16 @@
   gap: var(--ew-space-1);
 }
 
+.ew-app__toggle input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ew-brand-600);
+}
+
 .ew-app__team-form {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--ew-space-2);
 }
 
@@ -199,46 +329,6 @@
   font: inherit;
 }
 
-/* Findings under a flagged row (design-system section 7). */
-.ew-app__findings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ew-space-2);
-  margin-top: var(--ew-space-2);
-  padding-left: var(--ew-space-3);
-}
-
-.ew-app__finding {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.ew-app__finding-title {
-  font-family: var(--ew-font-body);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ew-ink);
-}
-
-.ew-app__finding-detail {
-  margin: 0;
-  font-size: var(--ew-size-body);
-  color: var(--ew-text-muted);
-}
-
-.ew-app__actions {
-  display: flex;
-  gap: var(--ew-space-2);
-  margin-top: var(--ew-space-2);
-}
-
-.ew-btn--sm svg {
-  width: 14px;
-  height: 14px;
-}
-
 /* Rating ask floating card (PRD 01 FR-E10). */
 .ew-app__rating {
   display: flex;
@@ -252,6 +342,17 @@
   flex: 1 1 200px;
   font-size: var(--ew-size-body);
   color: var(--ew-text);
+}
+
+.ew-app__rating a {
+  font-size: var(--ew-size-body);
+  font-weight: 600;
+  color: var(--ew-brand-600);
+  text-decoration: none;
+}
+
+.ew-app__rating a:hover {
+  text-decoration: underline;
 }
 
 /* Footer below the card (design-system section 7). */

@@ -127,8 +127,13 @@ export function App({
         <div class="ew-app__rows">
           {flagged.map(row)}
           {quiet.length > 0 && (
-            <details class="ew-app__quiet">
-              <summary>{strings.sections.noWarningSigns(quiet.length)}</summary>
+            // The list most users see is the all-clear one: open it by
+            // default when nothing is flagged.
+            <details class="ew-app__quiet" open={flagged.length === 0 || undefined}>
+              <summary>
+                <span>{strings.sections.noWarningSigns(quiet.length)}</span>
+                <Icon name="chevron-down" />
+              </summary>
               <div class="ew-app__rows">{quiet.map(row)}</div>
             </details>
           )}
@@ -160,8 +165,10 @@ export function App({
   if (variant === 'dashboard') {
     return (
       <div class="ew-app ew-app--dashboard" data-ew-density="compact">
-        <div class="ew-blob ew-app__blob--blue" aria-hidden="true" />
-        <div class="ew-blob ew-app__blob--cyan" aria-hidden="true" />
+        <div class="ew-app__backdrop" aria-hidden="true">
+          <div class="ew-blob ew-app__blob--blue" />
+          <div class="ew-blob ew-app__blob--cyan" />
+        </div>
         <header class="ew-app__page-header">
           <span class="ew-logo">
             <span

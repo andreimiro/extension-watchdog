@@ -18,10 +18,11 @@ export const strings = {
   } as const,
 
   header: {
-    allClear: (n: number) => `All clear. No warning signs in your ${n} extensions.`,
-    infoOnly: (k: number) => `No warning signs. ${k} notes to review.`,
-    needALook: (k: number) => `${k} extensions worth a look.`,
-    needAttention: (k: number) => `${k} extensions need your attention.`,
+    allClear: (n: number) => `All clear. No warning signs in your ${n} extension${n === 1 ? '' : 's'}.`,
+    infoOnly: (k: number) => `No warning signs. ${k} note${k === 1 ? '' : 's'} to review.`,
+    needALook: (k: number) => `${k} extension${k === 1 ? '' : 's'} worth a look.`,
+    needAttention: (k: number) =>
+      `${k} extension${k === 1 ? '' : 's'} need${k === 1 ? 's' : ''} your attention.`,
   },
 
   feed: {

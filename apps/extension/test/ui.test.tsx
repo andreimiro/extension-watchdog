@@ -105,17 +105,22 @@ describe('StatusHeader', () => {
     expect(screen.getByText('All clear. No warning signs in your 12 extensions.')).toBeTruthy();
   });
 
-  it('one high finding needs attention (copy fixed by the PRD)', () => {
+  it('all clear uses the singular for one extension', () => {
+    renderApp({ snapshots: [snapshot()] });
+    expect(screen.getByText('All clear. No warning signs in your 1 extension.')).toBeTruthy();
+  });
+
+  it('one high finding needs attention, singular form', () => {
     renderApp({
       snapshots: [snapshot()],
       findings: [finding({ severity: 'high' })],
     });
-    expect(screen.getByText('1 extensions need your attention.')).toBeTruthy();
+    expect(screen.getByText('1 extension needs your attention.')).toBeTruthy();
   });
 
-  it('medium finding is worth a look', () => {
+  it('medium finding is worth a look, singular form', () => {
     renderApp({ snapshots: [snapshot()], findings: [finding({ severity: 'medium' })] });
-    expect(screen.getByText('1 extensions worth a look.')).toBeTruthy();
+    expect(screen.getByText('1 extension worth a look.')).toBeTruthy();
   });
 
   it('info findings are notes to review, counted per finding', () => {
@@ -140,7 +145,7 @@ describe('StatusHeader', () => {
       ],
       dismissed: ['k3'],
     });
-    expect(screen.getByText('1 extensions need your attention.')).toBeTruthy();
+    expect(screen.getByText('1 extension needs your attention.')).toBeTruthy();
   });
 });
 
@@ -171,6 +176,19 @@ describe('brand shell', () => {
     cleanup();
     render(<App state={state()} actions={actions()} variant="panel" />);
     expect(document.querySelector('.ew-logo')).toBeNull();
+  });
+
+  it('dashboard blobs sit in a full-width backdrop behind the content', () => {
+    render(<App state={state()} actions={actions()} variant="dashboard" />);
+    const backdrop = document.querySelector('.ew-app__backdrop')!;
+    expect(backdrop.getAttribute('aria-hidden')).toBe('true');
+    expect(backdrop.querySelectorAll('.ew-blob').length).toBe(2);
+  });
+
+  it('opens the quiet list by default when nothing is flagged', () => {
+    renderApp({ snapshots: [snapshot()] });
+    const quiet = screen.getByText('Tab Tidy').closest('details')!;
+    expect(quiet.open).toBe(true);
   });
 });
 
@@ -205,6 +223,8 @@ describe('ExtensionCard', () => {
     const quiet = screen.getByText('Quiet One').closest('details');
     expect(quiet).toBeTruthy();
     expect(quiet!.open).toBe(false);
+    // The summary carries its own expand affordance (chevron).
+    expect(quiet!.querySelector('summary .ew-icon')).toBeTruthy();
   });
 
   it('hides Disable when the extension is already disabled', () => {
@@ -224,10 +244,13 @@ describe('ExtensionCard', () => {
     expect(screen.queryByText('Disable')).toBeNull();
   });
 
-  it('shows Disable and calls the action', () => {
+  it('shows Disable only on flagged rows, in the quieter secondary style', () => {
     const uiActions = actions();
     renderApp({ snapshots: [snapshot()], findings: [finding()] }, uiActions);
-    fireEvent.click(screen.getByText('Disable'));
+    const disable = screen.getByText('Disable').closest('button')!;
+    expect(disable.classList.contains('ew-btn--secondary')).toBe(true);
+    expect(disable.classList.contains('ew-btn--primary')).toBe(false);
+    fireEvent.click(disable);
     expect(uiActions.disable).toHaveBeenCalledWith('aaaabbbbccccddddeeeeffffgggghhhh');
   });
 
@@ -251,9 +274,10 @@ describe('ExtensionCard', () => {
     expect(screen.queryByText('Open store page')).toBeNull();
   });
 
-  it('offers the store page for a clean store install', () => {
+  it('offers the store page for a clean store install, without Disable', () => {
     renderApp({ snapshots: [snapshot()] });
     expect(screen.getByText('Open store page')).toBeTruthy();
+    expect(screen.queryByText('Disable')).toBeNull();
   });
 
   it('row second line shows the version', () => {
@@ -261,18 +285,22 @@ describe('ExtensionCard', () => {
     expect(screen.getByText('Version 2.4.0')).toBeTruthy();
   });
 
-  it('warn tone: medium finding gives the warn row and Review pill', () => {
+  it('warn tone: medium finding tints the whole card block and gives the Review pill', () => {
     renderApp({ snapshots: [snapshot()], findings: [finding({ severity: 'medium' })] });
-    const row = screen.getByTestId('extension-card').querySelector('.ew-row')!;
+    const card = screen.getByTestId('extension-card');
+    expect(card.classList.contains('ew-app__card--warn')).toBe(true);
+    const row = card.querySelector('.ew-row')!;
     expect(row.classList.contains('ew-row--warn')).toBe(true);
     const pill = row.querySelector('.ew-pill')!;
     expect(pill.classList.contains('ew-pill--warn')).toBe(true);
     expect(pill.textContent).toBe('Review');
   });
 
-  it('danger tone: high finding gives the danger row and Needs attention pill', () => {
+  it('danger tone: high finding tints the whole card block and gives the Needs attention pill', () => {
     renderApp({ snapshots: [snapshot()], findings: [finding({ severity: 'high' })] });
-    const row = screen.getByTestId('extension-card').querySelector('.ew-row')!;
+    const card = screen.getByTestId('extension-card');
+    expect(card.classList.contains('ew-app__card--danger')).toBe(true);
+    const row = card.querySelector('.ew-row')!;
     expect(row.classList.contains('ew-row--danger')).toBe(true);
     const pill = row.querySelector('.ew-pill')!;
     expect(pill.classList.contains('ew-pill--danger')).toBe(true);
@@ -309,12 +337,15 @@ describe('ExtensionCard', () => {
     expect(tile.classList.contains(`ew-tile--${tileColorFor(id)}`)).toBe(true);
   });
 
-  it('glyphs: broad host access and sensitive permissions get labelled icons', () => {
+  it('glyphs: broad host access and sensitive permissions sit under the version line', () => {
     renderApp({
       snapshots: [snapshot({ hostPermissions: ['<all_urls>'], permissions: ['cookies'] })],
     });
     expect(screen.getByLabelText('Can read and change all websites')).toBeTruthy();
     expect(screen.getByLabelText('Has sensitive permissions')).toBeTruthy();
+    const glyphs = screen.getByLabelText('Can read and change all websites').closest('.ew-glyphs')!;
+    expect(glyphs.parentElement!.querySelector('.ew-app__row-name')).toBeTruthy();
+    expect(glyphs.parentElement!.querySelector('.ew-app__row-desc')).toBeTruthy();
   });
 
   it('glyphs: plain extensions get neither label', () => {
