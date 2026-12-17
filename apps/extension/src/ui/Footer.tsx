@@ -11,7 +11,7 @@ export function Footer({
 }) {
   const href = `mailto:${supportEmail}?subject=${encodeURIComponent(strings.footer.reportSubject(version))}`;
   return (
-    <footer class="footer">
+    <footer class="ew-app__footer">
       <p>
         {teamName === null ? strings.footer.privacy : strings.footer.teamPrivacy(teamName)}
       </p>

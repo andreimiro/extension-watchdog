@@ -53,6 +53,7 @@ async function readState(showRatingAsk: boolean): Promise<UiState> {
     settings,
     showRatingAsk,
     lastScanAt,
+    now: new Date(),
     version: browser.runtime.getManifest().version,
     supportEmail: appConfig().supportEmail,
     team,
@@ -65,7 +66,10 @@ async function bumpActedCount(): Promise<void> {
   await actedCountItem.setValue((await actedCountItem.getValue()) + 1);
 }
 
-export async function mountApp(root: Element): Promise<() => void> {
+export async function mountApp(
+  root: Element,
+  variant: 'panel' | 'dashboard' = 'panel',
+): Promise<() => void> {
   const [installedAt, actedCount, ratingAsk] = await Promise.all([
     installedAtItem.getValue(),
     actedCountItem.getValue(),
@@ -134,7 +138,7 @@ export async function mountApp(root: Element): Promise<() => void> {
   async function refresh(keepAsk = true): Promise<void> {
     if (!keepAsk) askVisible = false;
     const state = await readState(askVisible);
-    render(<App state={state} actions={actions} />, root);
+    render(<App state={state} actions={actions} variant={variant} />, root);
   }
 
   await refresh();
@@ -144,7 +148,12 @@ export async function mountApp(root: Element): Promise<() => void> {
       void refresh();
     }),
   );
+  // "Last check" ages: rerender on a timer so the relative time stays honest.
+  const clock = setInterval(() => {
+    void refresh();
+  }, 30_000);
   return () => {
+    clearInterval(clock);
     for (const stop of unwatch) stop();
   };
 }

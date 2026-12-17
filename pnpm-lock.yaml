@@ -41,6 +41,9 @@ importers:
 
   apps/extension:
     dependencies:
+      '@watchdog/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       '@watchdog/core':
         specifier: workspace:*
         version: link:../../packages/core

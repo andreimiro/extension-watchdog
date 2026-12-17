@@ -21,11 +21,12 @@ export function badgeFor(findings: Finding[], dismissed: ReadonlySet<string>): B
 export function selectNotifications(newAlerts: Finding[], now: Date, max = 3): NotificationSpec[] {
   if (newAlerts.length > max) {
     const extensions = new Set(newAlerts.map((finding) => finding.extensionId));
+    const n = extensions.size;
     return [
       {
         id: `summary:${now.toISOString()}`,
         title: 'Extension Watchdog',
-        message: `${extensions.size} extensions need your attention.`,
+        message: `${n} extension${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} your attention.`,
       },
     ];
   }

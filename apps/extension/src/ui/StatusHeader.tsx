@@ -17,6 +17,11 @@ export function worstSeverity(findings: readonly Finding[]): Severity | null {
   return worst;
 }
 
+/** The status pill label for a row whose worst finding is `worst`. */
+export function severityLabel(worst: Severity | null): string {
+  return worst === null ? strings.pill.ok : strings.pill[worst];
+}
+
 export function headerText(
   findings: readonly Finding[],
   dismissed: ReadonlySet<string>,
