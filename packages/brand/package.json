@@ -1,0 +1,36 @@
+{
+  "name": "@watchdog/brand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css",
+    "./components.css": "./src/components.css",
+    "./assets/*": "./assets/*"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "tokens": "tsx scripts/write-tokens-css.ts",
+    "icons:gen": "tsx scripts/write-icons.ts",
+    "icons": "tsx scripts/render-icons.ts",
+    "demo": "vite demo"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@watchdog/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "lucide-static": "1.92.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.2",
+    "vite": "7.3.8",
+    "vitest": "^3.0.5"
+  }
+}

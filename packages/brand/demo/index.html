@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@watchdog/brand component demo</title>
+    <script type="module" src="/main.ts"></script>
+  </head>
+  <body>
+    <main style="max-width: 1200px; margin: 0 auto; padding: 32px; display: grid; gap: 48px">
+      <div class="ew-logo">
+        <span data-ew-icon="shield-check"></span>
+        <span>Extension Watchdog</span>
+      </div>
+
+      <section style="display: grid; gap: 16px; justify-items: start">
+        <h2 style="font-size: 20px">Buttons</h2>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+          <button class="ew-btn ew-btn--primary">
+            <span data-ew-icon="shield-check"></span>
+            Add to Chrome, it's free
+            <span data-ew-icon="arrow-right"></span>
+          </button>
+          <button class="ew-btn ew-btn--secondary">See how it works</button>
+          <button class="ew-btn ew-btn--ghost">Dismiss</button>
+          <button class="ew-btn ew-btn--primary ew-btn--pill">
+            Add to Chrome
+            <span data-ew-icon="arrow-right"></span>
+          </button>
+          <button class="ew-btn ew-btn--sm ew-btn--primary">Disable</button>
+        </div>
+      </section>
+
+      <section style="display: grid; gap: 16px; justify-items: start">
+        <h2 style="font-size: 20px">Chips, pills, glyphs</h2>
+        <span class="ew-chip">
+          <span data-ew-icon="shield"></span>
+          Built for Chrome users
+        </span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <span class="ew-pill ew-pill--ok ew-pill--dot">Last check: 2m ago</span>
+          <span class="ew-pill ew-pill--warn">Review</span>
+          <span class="ew-pill ew-pill--danger">Needs attention</span>
+          <span class="ew-pill ew-pill--neutral">Note</span>
+        </div>
+        <span class="ew-glyphs">
+          <span data-ew-icon="eye"></span>
+          <span data-ew-icon="code"></span>
+          <span data-ew-icon="triangle-alert" class="ew-glyph--warn"></span>
+        </span>
+      </section>
+
+      <section style="display: grid; gap: 16px; justify-items: start">
+        <h2 style="font-size: 20px">Tiles</h2>
+        <div style="display: flex; gap: 12px">
+          <span class="ew-tile ew-tile--blue">a</span>
+          <span class="ew-tile ew-tile--green">G</span>
+          <span class="ew-tile ew-tile--navy" data-ew-icon="moon"></span>
+          <span class="ew-tile ew-tile--purple" data-ew-icon="scissors"></span>
+          <span class="ew-tile ew-tile--soft" data-ew-icon="shield"></span>
+        </div>
+      </section>
+
+      <section style="display: grid; gap: 16px">
+        <h2 style="font-size: 20px">Cards, rows, gauge, info bar, floats</h2>
+        <div class="ew-card">
+          <div class="ew-row">
+            <span class="ew-tile ew-tile--blue">a</span>
+            <div><span>AdBlock Lite</span><span>Blocks ads &amp; pop-ups</span></div>
+            <span class="ew-pill ew-pill--ok">No issues</span>
+          </div>
+          <div class="ew-row ew-row--warn">
+            <span class="ew-tile ew-tile--navy" data-ew-icon="moon"></span>
+            <div><span>Dark Mode Pro</span><span>Dark themes for any site</span></div>
+            <span class="ew-pill ew-pill--warn">Review</span>
+          </div>
+          <div class="ew-row ew-row--danger">
+            <span class="ew-tile ew-tile--purple" data-ew-icon="scissors"></span>
+            <div><span>Screenshot Pro</span><span>Capture &amp; annotate pages</span></div>
+            <span class="ew-pill ew-pill--danger">Needs attention</span>
+          </div>
+        </div>
+        <div class="ew-gauge" style="max-width: 200px">
+          <div><span></span></div>
+          <div><span>Low</span><span>Medium</span><span>High</span></div>
+        </div>
+        <div class="ew-infobar">
+          <span data-ew-icon="shield"></span>
+          Owner, permissions, ratings &amp; store status checked
+          <span data-ew-icon="chevron-right"></span>
+        </div>
+        <div class="ew-float" style="max-width: 220px">
+          <strong style="font: 700 14px var(--ew-font-display); color: var(--ew-ink)"
+            >1 owner change</strong
+          >
+          <div style="font: 500 var(--ew-size-small-label) var(--ew-font-body); color: var(--ew-text-muted)">
+            Caught this week
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 style="font-size: 20px">Preview card (mockup copy)</h2>
+        <figure
+          aria-hidden="true"
+          style="margin: 0; position: relative; max-width: 560px"
+        >
+          <div class="ew-blob" style="background: var(--ew-blob-blue); top: -120px; right: -120px"></div>
+          <span class="ew-sparkle" style="top: -12px; left: -24px">+</span>
+          <span class="ew-sparkle" style="bottom: -12px; right: -18px">+</span>
+          <div
+            class="ew-float"
+            style="position: absolute; top: -24px; right: -32px; display: flex; gap: 12px; align-items: center"
+          >
+            <span
+              class="ew-tile ew-tile--soft"
+              data-ew-icon="shield-check"
+              style="background: var(--ew-success-100); color: var(--ew-success-500)"
+            ></span>
+            <div>
+              <div
+                style="font: 700 14px var(--ew-font-display); color: var(--ew-ink)"
+              >
+                3 extensions
+              </div>
+              <div
+                style="font: 500 var(--ew-size-small-label) var(--ew-font-body); color: var(--ew-text-muted)"
+              >
+                No issues found
+              </div>
+            </div>
+            <span
+              data-ew-icon="check"
+              style="color: var(--ew-success-500); margin-left: auto"
+            ></span>
+          </div>
+          <div class="ew-card" style="position: relative">
+            <div class="ew-card__header">
+              <span class="ew-tile ew-tile--soft" data-ew-icon="shield"></span>
+              <div><span>Your extensions</span><span>4 installed</span></div>
+              <span class="ew-pill ew-pill--ok ew-pill--dot">Last check: 2m ago</span>
+            </div>
+            <div style="margin-top: 16px">
+              <div class="ew-row">
+                <span class="ew-tile ew-tile--blue">a</span>
+                <div><span>AdBlock Lite</span><span>Blocks ads &amp; pop-ups</span></div>
+                <span class="ew-glyphs">
+                  <span data-ew-icon="eye"></span>
+                  <span data-ew-icon="code"></span>
+                  <span data-ew-icon="shield"></span>
+                </span>
+                <span class="ew-pill ew-pill--ok">No issues</span>
+              </div>
+              <div class="ew-row">
+                <span class="ew-tile ew-tile--green">G</span>
+                <div><span>Grammar Helper</span><span>Writing &amp; grammar checks</span></div>
+                <span class="ew-glyphs">
+                  <span data-ew-icon="eye"></span>
+                  <span data-ew-icon="code"></span>
+                  <span data-ew-icon="shield"></span>
+                </span>
+                <span class="ew-pill ew-pill--ok">No issues</span>
+              </div>
+              <div class="ew-row ew-row--warn">
+                <span class="ew-tile ew-tile--navy" data-ew-icon="moon"></span>
+                <div><span>Dark Mode Pro</span><span>Dark themes for any site</span></div>
+                <span class="ew-glyphs">
+                  <span data-ew-icon="triangle-alert" class="ew-glyph--warn"></span>
+                </span>
+                <span class="ew-pill ew-pill--warn">Review</span>
+              </div>
+              <div class="ew-row">
+                <span class="ew-tile ew-tile--purple" data-ew-icon="scissors"></span>
+                <div><span>Screenshot Pro</span><span>Capture &amp; annotate pages</span></div>
+                <span class="ew-glyphs">
+                  <span data-ew-icon="eye"></span>
+                  <span data-ew-icon="code"></span>
+                  <span data-ew-icon="shield"></span>
+                </span>
+                <span class="ew-pill ew-pill--ok">No issues</span>
+              </div>
+            </div>
+            <div
+              style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ew-border); display: flex; align-items: center; gap: 16px"
+            >
+              <div>
+                <div
+                  style="font: 500 var(--ew-size-small-label) var(--ew-font-body); color: var(--ew-text-muted)"
+                >
+                  Overall risk
+                </div>
+                <div
+                  style="font: 800 20px var(--ew-font-display); letter-spacing: -0.01em; color: var(--ew-warning-600)"
+                >
+                  Medium
+                </div>
+                <div
+                  style="font: 500 var(--ew-size-small-label) var(--ew-font-body); color: var(--ew-text-muted)"
+                >
+                  1 extension worth a look
+                </div>
+              </div>
+              <div class="ew-gauge" style="margin-left: auto; width: 200px; --ew-gauge-pos: 50%">
+                <div><span></span></div>
+                <div><span>Low</span><span>Medium</span><span>High</span></div>
+              </div>
+            </div>
+            <div class="ew-infobar" style="margin-top: 12px">
+              <span data-ew-icon="shield"></span>
+              Owner, permissions, ratings &amp; store status checked
+              <span data-ew-icon="chevron-right"></span>
+            </div>
+          </div>
+          <div
+            class="ew-float"
+            style="position: absolute; bottom: 72px; left: -56px; max-width: 150px"
+          >
+            <div style="display: flex; justify-content: space-between; color: var(--ew-brand-500)">
+              <span data-ew-icon="target"></span>
+              <span data-ew-icon="trending-up" style="color: var(--ew-teal-500)"></span>
+            </div>
+            <div style="font: 700 14px var(--ew-font-display); color: var(--ew-ink)">
+              1 owner change
+            </div>
+            <div
+              style="font: 500 var(--ew-size-small-label) var(--ew-font-body); color: var(--ew-text-muted)"
+            >
+              Caught this week
+            </div>
+          </div>
+          <figcaption class="ew-visually-hidden">
+            Example of the Extension Watchdog panel with one extension to review
+          </figcaption>
+        </figure>
+      </section>
+
+      <section style="position: relative; height: 140px">
+        <h2 class="ew-visually-hidden">Decorations</h2>
+        <span class="ew-dots" style="top: 0; right: 0"></span>
+        <span class="ew-sparkle" style="bottom: 0; left: 40%">+</span>
+      </section>
+    </main>
+  </body>
+</html>
