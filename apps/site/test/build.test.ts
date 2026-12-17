@@ -281,6 +281,71 @@ describe('astro build against fixtures', () => {
     }
   }, 180_000);
 
+  it('quotes feed-derived names so our own words stay factual', async () => {
+    const sample = JSON.parse(
+      await readFile(
+        new URL('../../../packages/core/fixtures/feed.sample.json', import.meta.url),
+        'utf8',
+      ),
+    ) as Feed;
+    const hostileId = 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm';
+    const hostileName = 'Scam Guard Pro';
+    sample.entries = [
+      ...sample.entries,
+      {
+        ...sample.entries[1]!,
+        id: hostileId,
+        name: hostileName,
+        latest: { ...sample.entries[1]!.latest, users: 15000 },
+      },
+    ];
+    sample.incidents = sample.incidents.map((incident) => ({
+      ...incident,
+      extensionIds: [...incident.extensionIds, hostileId],
+    }));
+
+    const wordsDir = await mkdtemp(path.join(tmpdir(), 'site-words-'));
+    const { privateKeyHex, publicKeyHex: wordsKey } = await generateKeyPair();
+    const bytes = new TextEncoder().encode(JSON.stringify(sample));
+    await mkdir(path.join(wordsDir, 'v1'), { recursive: true });
+    await writeFile(path.join(wordsDir, 'v1', 'feed.json'), bytes);
+    await writeFile(path.join(wordsDir, 'v1', 'feed.json.sig'), await signFeed(bytes, privateKeyHex));
+
+    try {
+      const outDir = path.join(wordsDir, 'dist');
+      await buildSite({ fixtureDir: wordsDir, publicKeyHex: wordsKey, outDir });
+
+      const database = parse(
+        await readFile(path.join(outDir, 'extensions', 'index.html'), 'utf8'),
+      );
+      for (const quoted of database.querySelectorAll('[data-quote]')) quoted.remove();
+      expect(database.text).not.toMatch(BANNED);
+
+      const incident = parse(
+        await readFile(
+          path.join(outDir, 'incidents', '2026-12-coupon-affiliate-injection', 'index.html'),
+          'utf8',
+        ),
+      );
+      for (const quoted of incident.querySelectorAll('[data-quote]')) quoted.remove();
+      expect(incident.text).not.toMatch(BANNED);
+
+      const detail = parse(
+        await readFile(
+          path.join(outDir, 'extensions', hostileId, 'scam-guard-pro', 'index.html'),
+          'utf8',
+        ),
+      );
+      const h1 = detail.querySelector('h1');
+      expect(h1).not.toBeNull();
+      expect(h1!.text).toContain(hostileName);
+      for (const quoted of h1!.querySelectorAll('[data-quote]')) quoted.remove();
+      expect(h1!.text).not.toMatch(BANNED);
+    } finally {
+      await rm(wordsDir, { recursive: true, force: true });
+    }
+  }, 180_000);
+
   it('builds distinct paths for two extensions sharing a name', async () => {
     const sample = JSON.parse(
       await readFile(

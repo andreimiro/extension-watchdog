@@ -40,9 +40,11 @@ const lastUpdated = data.feed.generatedAt.slice(0, 10);
             </span>
             <div>
               <p>
-                <a href={extensionPath(entry.id, entry.name)}>{entry.name}</a>
+                <a href={extensionPath(entry.id, entry.name)}>
+                  <span data-quote>{entry.name}</span>
+                </a>
               </p>
-              <p>{entry.latest.publisher.name}</p>
+              <p><span data-quote>{entry.latest.publisher.name}</span></p>
             </div>
             <span class="database__side">
               {entry.latest.listed ? null : <span class="ew-pill ew-pill--neutral">Not listed</span>}

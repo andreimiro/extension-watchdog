@@ -157,6 +157,7 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
 
     const h1 = page.locator('.hero h1');
     await expect(h1).toHaveCSS('font-size', '60px');
+    await expect(h1).toHaveCSS('line-height', '63px');
     await expect(h1).toHaveCSS(
       'font-family',
       /Plus Jakarta Sans Variable/
@@ -254,7 +255,7 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
 });
 
 test.describe('no horizontal overflow', () => {
-  test('nothing overflows at the project viewport and at 500px', async ({ page }, testInfo) => {
+  test('nothing overflows at the project viewport and at 500px/1024px', async ({ page }, testInfo) => {
     await page.goto('/');
 
     const width = testInfo.project.use.viewport?.width ?? 1440;
@@ -263,9 +264,50 @@ test.describe('no horizontal overflow', () => {
 
     if (testInfo.project.name === 'mobile') {
       await page.setViewportSize({ width: 500, height: 900 });
-      scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-      expect(scrollWidth).toBeLessThanOrEqual(500);
+    } else {
+      await page.setViewportSize({ width: 1024, height: 900 });
     }
+    const secondWidth = testInfo.project.name === 'mobile' ? 500 : 1024;
+    scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(secondWidth);
+  });
+});
+
+test.describe('hero decorations and spacing (landing-hero.md section 4)', () => {
+  test.beforeEach(({}, testInfo) => {
+    only('desktop', testInfo);
+  });
+
+  test('floating card B stacks its icon pair above its text', async ({ page }) => {
+    await page.goto('/');
+    const icons = page.locator('.hero-float--b .hero-float__icons > span');
+    await expect(icons).toHaveCount(2);
+
+    const boxes = await icons.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const rect = node.getBoundingClientRect();
+        return { x: rect.x, width: rect.width, bottom: rect.bottom };
+      }),
+    );
+    expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x + boxes[0]!.width + 20);
+
+    const title = await page.locator('.hero-float--b .hero-float__title').boundingBox();
+    expect(title).not.toBeNull();
+    expect(title!.y).toBeGreaterThanOrEqual(Math.max(boxes[0]!.bottom, boxes[1]!.bottom));
+  });
+
+  test('the risk footer sits 20px below the last preview row', async ({ page }) => {
+    await page.goto('/');
+    const spacing = await page.evaluate(() => {
+      const rows = document.querySelectorAll('.preview-card__rows .ew-row');
+      const risk = document.querySelector('.preview-card__risk');
+      if (rows.length === 0 || !risk) return null;
+      const last = rows[rows.length - 1]!.getBoundingClientRect();
+      return risk.getBoundingClientRect().top - last.bottom;
+    });
+    expect(spacing).not.toBeNull();
+    expect(spacing!).toBeGreaterThanOrEqual(19);
+    expect(spacing!).toBeLessThanOrEqual(21);
   });
 });
 

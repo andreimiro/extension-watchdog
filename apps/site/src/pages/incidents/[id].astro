@@ -55,9 +55,11 @@ const { model } = Astro.props;
               <div>
                 <p>
                   {extension.path ? (
-                    <a href={extension.path}>{extension.name}</a>
+                    <a href={extension.path}>
+                      <span data-quote>{extension.name}</span>
+                    </a>
                   ) : (
-                    extension.name
+                    <span data-quote>{extension.name}</span>
                   )}
                 </p>
               </div>

@@ -21,9 +21,9 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
   <Decor kind="dots" style="top: -118px; right: 32px;" />
   <Decor kind="dots" style="bottom: 24px; left: 0;" />
   <Decor kind="sparkle" style="top: -34px; left: -22px;" />
-  <Decor kind="sparkle" style="top: 96px; right: -34px;" />
+  <Decor kind="sparkle" style="top: 96px; right: 0;" />
   <Decor kind="sparkle" style="bottom: -18px; left: -30px;" />
-  <Decor kind="sparkle" style="bottom: 120px; right: -12px;" />
+  <Decor kind="sparkle" style="bottom: 120px; right: 0;" />
 
   <div class="hero__copy">
     <span class="ew-chip">
@@ -141,6 +141,7 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
   .hero h1 {
     margin: var(--ew-space-5) 0 0;
     font-size: 60px;
+    line-height: 1.05;
   }
   .hero h1 > span { display: block; }
 
@@ -201,10 +202,21 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
   .hero__preview { position: relative; display: grid; justify-items: center; }
   .hero__figure { position: relative; margin: 0; width: 100%; max-width: 560px; }
 
-  .hero-float { position: absolute; z-index: 2; }
+  .hero-float {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--ew-space-3);
+  }
   .hero-float--a { top: -24px; right: -32px; }
-  .hero-float--b { bottom: 72px; left: -56px; width: 150px; }
-  .hero-float { display: flex; align-items: center; gap: var(--ew-space-3); }
+  .hero-float--b {
+    bottom: 72px;
+    left: -56px;
+    width: 150px;
+    flex-direction: column;
+    align-items: stretch;
+  }
   .hero-float__text { display: grid; gap: 2px; }
   .hero-float__title {
     margin: 0;
