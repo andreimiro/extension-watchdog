@@ -164,6 +164,19 @@ describe('auth callback', () => {
     expect(await response.text()).toContain('This link has expired or was already used.');
     expect(await count(e, 'SELECT COUNT(*) AS n FROM sessions')).toBe(0);
   });
+
+  it('consumes a link exactly once under two parallel logins', async () => {
+    const { app, email, e } = setup();
+    await postForm(app, e, '/signup', { email: 'owner@example.com', teamName: 'Acme' });
+    const token = tokenFrom(email);
+
+    const [first, second] = await Promise.all([
+      app.request(`/auth/callback?token=${token}`, undefined, e),
+      app.request(`/auth/callback?token=${token}`, undefined, e),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([302, 400]);
+    expect(await count(e, 'SELECT COUNT(*) AS n FROM sessions')).toBe(1);
+  });
 });
 
 describe('app guard', () => {
