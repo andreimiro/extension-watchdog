@@ -23,7 +23,16 @@ type Props = {
 export function ExtensionCard({ snapshot, findings, covered, onDisable, onOpenStore, onDismiss }: Props) {
   const worst = worstSeverity(findings);
   const { tone, risk } = presentSeverity(worst ?? 'ok');
-  const cardTone = risk === 'medium' ? 'ew-app__card--warn' : risk === 'high' ? 'ew-app__card--danger' : '';
+  // Quiet extensions read as plain rows; only flagged ones form a tinted
+  // block holding their findings and actions.
+  const cardTone =
+    findings.length === 0
+      ? 'ew-app__card--plain'
+      : risk === 'medium'
+        ? 'ew-app__card--warn'
+        : risk === 'high'
+          ? 'ew-app__card--danger'
+          : '';
   const rowTone = risk === 'medium' ? 'ew-row--warn' : risk === 'high' ? 'ew-row--danger' : '';
   const versionLine =
     strings.card.version(snapshot.version) +
@@ -83,7 +92,7 @@ export function ExtensionCard({ snapshot, findings, covered, onDisable, onOpenSt
         </div>
       )}
 
-      {(canDisable || snapshot.fromStore) && (
+      {findings.length > 0 && (canDisable || snapshot.fromStore) && (
         <div class="ew-app__actions">
           {canDisable && (
             <button

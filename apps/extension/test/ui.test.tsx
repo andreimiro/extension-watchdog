@@ -274,10 +274,19 @@ describe('ExtensionCard', () => {
     expect(screen.queryByText('Open store page')).toBeNull();
   });
 
-  it('offers the store page for a clean store install, without Disable', () => {
+  it('clean rows are plain: no card block, no per-row buttons', () => {
     renderApp({ snapshots: [snapshot()] });
-    expect(screen.getByText('Open store page')).toBeTruthy();
+    const card = screen.getByTestId('extension-card');
+    expect(card.classList.contains('ew-app__card--plain')).toBe(true);
+    expect(screen.queryByText('Open store page')).toBeNull();
     expect(screen.queryByText('Disable')).toBeNull();
+  });
+
+  it('the status pill is the row\'s trailing element at every width', () => {
+    renderApp({ snapshots: [snapshot()], findings: [finding({ severity: 'medium' })] });
+    const row = screen.getByTestId('extension-card').querySelector('.ew-row')!;
+    expect(row.lastElementChild!.classList.contains('ew-pill')).toBe(true);
+    expect(row.lastElementChild!.classList.contains('ew-pill--warn')).toBe(true);
   });
 
   it('row second line shows the version', () => {
@@ -289,6 +298,7 @@ describe('ExtensionCard', () => {
     renderApp({ snapshots: [snapshot()], findings: [finding({ severity: 'medium' })] });
     const card = screen.getByTestId('extension-card');
     expect(card.classList.contains('ew-app__card--warn')).toBe(true);
+    expect(card.classList.contains('ew-app__card--plain')).toBe(false);
     const row = card.querySelector('.ew-row')!;
     expect(row.classList.contains('ew-row--warn')).toBe(true);
     const pill = row.querySelector('.ew-pill')!;

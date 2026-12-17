@@ -63,4 +63,30 @@ describe('style rules (design-system section 8)', () => {
     expect(css).toMatch(/\.ew-app__settings-body\s*\{[^}]*align-items:\s*flex-start/s);
     expect(css).toMatch(/\.ew-app__team-form\s*\{[^}]*align-items:\s*flex-start/s);
   });
+
+  it('the pill never drops to its own line: rows do not wrap', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).not.toMatch(/ew-row[^{]*\{[^}]*flex-wrap/s);
+    expect(css).not.toMatch(/min-width:\s*150px/);
+  });
+
+  it('action labels never wrap; the card header wraps under the pill instead of the title', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/\.ew-app \.ew-btn\s*\{[^}]*white-space:\s*nowrap/s);
+    expect(css).toMatch(/\.ew-app \.ew-card__header\s*\{[^}]*flex-wrap:\s*wrap/s);
+    expect(css).toMatch(/\.ew-app \.ew-card__header > :nth-child\(2\)\s*\{[^}]*min-width/s);
+  });
+
+  it('findings keep their right padding inside the tinted block', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(
+      /\.ew-app__findings,\s*\.ew-app__actions\s*\{[^}]*padding-right:\s*var\(--ew-space-3\)/s,
+    );
+  });
+
+  it('the rating link uses the brand link treatment', async () => {
+    const css = await readFile(join(extRoot, 'src/ui/styles.css'), 'utf8');
+    expect(css).toMatch(/\.ew-app__rating a\s*\{[^}]*text-decoration:\s*none/s);
+    expect(css).toMatch(/\.ew-app__rating a\s*\{[^}]*font-weight:\s*600/s);
+  });
 });

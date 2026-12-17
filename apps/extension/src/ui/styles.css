@@ -69,6 +69,21 @@
   margin: 0;
 }
 
+/* The header keeps its title on one line: at narrow widths the pill wraps
+ * below it instead (site header fix pattern). */
+.ew-app .ew-card__header {
+  flex-wrap: wrap;
+}
+
+.ew-app .ew-card__header > :nth-child(2) {
+  min-width: 130px;
+}
+
+/* Button labels never break across lines. */
+.ew-app .ew-btn {
+  white-space: nowrap;
+}
+
 .ew-app__rows {
   display: flex;
   flex-direction: column;
@@ -76,7 +91,8 @@
 }
 
 /* An extension block: the row plus its findings and actions share one
- * tinted, bordered block; the row itself carries no border. */
+ * tinted, bordered block; the row itself carries no border. Quiet
+ * extensions drop the block and read as plain bordered rows. */
 .ew-app__card {
   border: 1px solid var(--ew-border);
   border-radius: var(--ew-radius-md);
@@ -85,7 +101,15 @@
 .ew-app__card .ew-row {
   border: none;
   background: none;
-  flex-wrap: wrap;
+}
+
+.ew-app__card--plain {
+  border: none;
+}
+
+.ew-app__card--plain .ew-row {
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-md);
 }
 
 .ew-app__card:has(.ew-app__findings),
@@ -103,11 +127,8 @@
   background: var(--ew-danger-50);
 }
 
-/* The text column keeps room for the name so the pill can wrap below. */
-.ew-app .ew-row > :nth-child(2) {
-  min-width: 150px;
-}
-
+/* The pill is the row's trailing element at every width: the name wraps
+ * beneath it, never the pill onto its own line. */
 .ew-app .ew-row .ew-pill {
   margin-left: auto;
 }
@@ -127,6 +148,7 @@
 .ew-app__findings,
 .ew-app__actions {
   padding-left: calc(var(--ew-space-3) + 36px + var(--ew-space-3));
+  padding-right: var(--ew-space-3);
   margin-top: var(--ew-space-2);
 }
 
