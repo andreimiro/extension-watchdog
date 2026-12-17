@@ -1,0 +1,13 @@
+---
+import { iconSvg, type IconName } from '@watchdog/brand';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 16, class: className } = Astro.props;
+---
+
+<span class={className} set:html={iconSvg(name, size)} />

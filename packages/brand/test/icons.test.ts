@@ -8,8 +8,38 @@ import { ICON_NAMES, iconSvg } from '../src/icons';
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('ICON_NAMES', () => {
-  it('has the 21 icons from design-system section 6', () => {
-    expect(ICON_NAMES.length).toBe(21);
+  it('has exactly the icons design-system section 6 lists', () => {
+    expect([...ICON_NAMES]).toEqual([
+      'shield',
+      'shield-check',
+      'arrow-right',
+      'play',
+      'circle-check',
+      'zap',
+      'lock',
+      'eye',
+      'code',
+      'triangle-alert',
+      'check',
+      'chevron-right',
+      'chevron-down',
+      'target',
+      'trending-up',
+      'moon',
+      'scissors',
+      'menu',
+      'star',
+      'refresh-cw',
+      'bell',
+      'database',
+      'cookie',
+      'app-window',
+      'mouse-pointer-click',
+      'globe',
+      'clock',
+      'puzzle',
+      'panel-right',
+    ]);
   });
 
   it.each(ICON_NAMES)('%s has lucide markup', (name) => {

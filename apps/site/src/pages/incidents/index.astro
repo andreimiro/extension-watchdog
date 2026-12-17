@@ -22,42 +22,41 @@ const lastUpdated = data.feed.generatedAt.slice(0, 10);
   path="/incidents/"
   dateModified={lastUpdated}
 >
-  <article>
+  <article class="page">
     <h1>Extension incidents</h1>
-    <ul class="ledger">
-      {incidents.map((incident) => (
-        <li>
-          <time>{incident.date}</time>
-          <a href={incident.path}>{incident.title}</a>
-        </li>
-      ))}
-    </ul>
+    <div class="ledger">
+      {
+        incidents.map((incident) => (
+          <div class="ew-row">
+            <span class="ledger__date"><time>{incident.date}</time></span>
+            <div>
+              <p><a href={incident.path}>{incident.title}</a></p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
   </article>
-
-  <style>
-    .ledger {
-      list-style: none;
-      margin: 1.9rem 0 0;
-      padding: 0;
-      max-width: 50rem;
-    }
-    .ledger li {
-      display: grid;
-      grid-template-columns: 7.5rem 1fr;
-      gap: 0 1.4rem;
-      padding: 0.85rem 1.05rem;
-      margin-top: 0.5rem;
-      border: 1px solid var(--panel-edge);
-      border-radius: 12px;
-      background: var(--panel);
-      align-items: baseline;
-    }
-    .ledger time { color: var(--muted); font-family: var(--mono); font-size: 0.88rem; }
-    .ledger a { border-bottom-color: transparent; }
-    .ledger a:hover { border-bottom-color: var(--beacon); }
-
-    @media (max-width: 34rem) {
-      .ledger li { grid-template-columns: 1fr; }
-    }
-  </style>
 </Base>
+
+<style>
+  .ledger { display: grid; gap: var(--ew-space-2); }
+  .ledger__date {
+    font-family: var(--ew-font-body);
+    font-size: 13px;
+    color: var(--ew-text-muted);
+    flex: none;
+  }
+  .ledger .ew-row > div > :first-child {
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .ledger a { color: var(--ew-ink); text-decoration: none; }
+  .ledger a:hover { color: var(--ew-brand-600); text-decoration: underline; }
+
+  @media (max-width: 767px) {
+    .ledger .ew-row { flex-direction: column; align-items: flex-start; gap: var(--ew-space-1); }
+  }
+</style>

@@ -1,9 +1,11 @@
 ---
+import Icon from '../../../components/Icon.astro';
 import Base from '../../../layouts/Base.astro';
-import { CORRECTION_NOTICE, CTA_TEXT, FLAG_LABELS } from '../../../lib/copy';
+import { CORRECTION_NOTICE, CTA_TEXT, EXTENSION_TITLE_SUFFIX, FLAG_LABELS } from '../../../lib/copy';
 import { loadSiteData } from '../../../lib/data';
 import { feedPublicKeys, siteSource, storeListingUrl, supportEmail } from '../../../lib/env';
 import { extensionPageModel, isEligible, type ExtensionPageModel } from '../../../lib/model';
+import { permissionIcon } from '../../../lib/permissions';
 
 export async function getStaticPaths() {
   const data = await loadSiteData({
@@ -29,6 +31,8 @@ const rating =
   model.rating === null
     ? 'Unknown'
     : `${model.rating} out of 5 (${model.ratingCount === null ? 'unknown count of' : model.ratingCount.toLocaleString('en-US')} ratings)`;
+// Flagged permissions show what makes them flagged; the rest show their type.
+const flagIcon = { broad: 'eye', sensitive: 'lock' } as const;
 ---
 
 <Base
@@ -37,230 +41,248 @@ const rating =
   path={model.path}
   dateModified={model.lastChecked}
 >
-  <article>
-    <h1>{model.title}</h1>
-    <p class="lead">{model.description}</p>
+  <article class="page">
+    <h1>
+      Is <span data-quote>{model.name}</span> safe? {EXTENSION_TITLE_SUFFIX}
+    </h1>
+    <p class="page__lead">{model.description}</p>
 
-    <section aria-labelledby="facts-heading">
-      <h2 id="facts-heading">Facts</h2>
-      <div class="register">
-        <dl>
-          <div class="fact">
-            <dt>Publisher</dt>
-            <dd>
-              {model.publisher.name}
-              {model.publisher.verified && <span class="tag ok">Verified publisher</span>}
-              {model.publisher.website && (
-                <span>
-                  {' '}(<a href={model.publisher.website} rel="nofollow">website</a>)
-                </span>
-              )}
-            </dd>
-          </div>
-          <div class="fact">
-            <dt>Users</dt>
-            <dd class="num">{model.users === null ? 'Unknown' : model.users.toLocaleString('en-US')}</dd>
-          </div>
-          <div class="fact">
-            <dt>Rating</dt>
-            <dd class="num">{rating}</dd>
-          </div>
-          <div class="fact">
-            <dt>Last version seen</dt>
-            <dd class="num">{model.version ?? 'Unknown'}</dd>
-          </div>
-          <div class="fact">
-            <dt>Last checked</dt>
-            <dd class="num"><time>{model.lastChecked}</time></dd>
-          </div>
-          <div class="fact">
-            <dt>Store listing</dt>
-            <dd class={model.listed ? '' : 'gone'}>
-              {model.listed
-                ? 'Listed on the Chrome Web Store'
-                : 'No longer listed on the Chrome Web Store'}
-            </dd>
-          </div>
-        </dl>
+    <section class="ew-card page__card" aria-labelledby="facts-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="shield" size={20} /></span>
+        <div>
+          <p id="facts-heading">Facts</p>
+          <p>From the public signed feed</p>
+        </div>
       </div>
+      <dl class="facts">
+        <div class="facts__item">
+          <dt>Publisher</dt>
+          <dd>
+            {model.publisher.name}
+            {model.publisher.verified && <span class="ew-pill ew-pill--ok">Verified publisher</span>}
+            {model.publisher.website && (
+              <span>
+                {' '}(<a href={model.publisher.website} rel="nofollow">website</a>)
+              </span>
+            )}
+          </dd>
+        </div>
+        <div class="facts__item">
+          <dt>Users</dt>
+          <dd>{model.users === null ? 'Unknown' : model.users.toLocaleString('en-US')}</dd>
+        </div>
+        <div class="facts__item">
+          <dt>Rating</dt>
+          <dd>{rating}</dd>
+        </div>
+        <div class="facts__item">
+          <dt>Last version seen</dt>
+          <dd>{model.version ?? 'Unknown'}</dd>
+        </div>
+        <div class="facts__item">
+          <dt>Last checked</dt>
+          <dd><time>{model.lastChecked}</time></dd>
+        </div>
+        <div class="facts__item">
+          <dt>Store listing</dt>
+          <dd class={model.listed ? '' : 'gone'}>
+            {model.listed
+              ? 'Listed on the Chrome Web Store'
+              : 'No longer listed on the Chrome Web Store'}
+          </dd>
+        </div>
+      </dl>
     </section>
 
-    <section aria-labelledby="timeline-heading">
-      <h2 id="timeline-heading">Timeline</h2>
+    <section class="ew-card page__card" aria-labelledby="timeline-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="refresh-cw" size={20} /></span>
+        <div>
+          <p id="timeline-heading">Timeline</p>
+          <p>{model.timeline.length} recorded changes</p>
+        </div>
+      </div>
       <ol class="timeline">
-        {model.timeline.map((item) => (
-          <li>
-            <time>{item.date}</time>
-            <span>{item.text}</span>
-          </li>
-        ))}
+        {
+          model.timeline.map((item) => (
+            <li>
+              <time>{item.date}</time>
+              <span>{item.text}</span>
+            </li>
+          ))
+        }
       </ol>
     </section>
 
-    <section aria-labelledby="access-heading">
-      <h2 id="access-heading">What it can access</h2>
-      <ul class="permissions">
-        {model.permissions.map((permission) => (
-          <li>
-            <code>{permission.name}</code>
-            {permission.flag && <span class={`flag ${permission.flag}`}>{FLAG_LABELS[permission.flag]}</span>}
-          </li>
-        ))}
-      </ul>
+    <section class="ew-card page__card" aria-labelledby="access-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="lock" size={20} /></span>
+        <div>
+          <p id="access-heading">What it can access</p>
+          <p>{model.permissions.length} permissions in the last manifest</p>
+        </div>
+      </div>
+      <div class="page__rows">
+        {
+          model.permissions.map((permission) => (
+            <div class="ew-row">
+              <span class="page__row-icon">
+                <Icon
+                  name={permission.flag ? flagIcon[permission.flag] : permissionIcon(permission.name)}
+                  size={16}
+                />
+              </span>
+              <div>
+                <p><code>{permission.name}</code></p>
+              </div>
+              {permission.flag && (
+                <span
+                  class:list={[
+                    'ew-pill',
+                    permission.flag === 'broad' ? 'ew-pill--danger' : 'ew-pill--warn',
+                  ]}
+                >
+                  {FLAG_LABELS[permission.flag]}
+                </span>
+              )}
+            </div>
+          ))
+        }
+      </div>
     </section>
 
-    {model.incidents.length > 0 && (
-      <section aria-labelledby="incidents-heading">
-        <h2 id="incidents-heading">Incidents</h2>
-        <ul class="incidents">
-          {model.incidents.map((incident) => (
-            <li>
-              <a href={incident.path}><span data-quote>{incident.title}</span></a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
+    {
+      model.incidents.length > 0 && (
+        <section class="ew-card page__card" aria-labelledby="incidents-heading">
+          <div class="ew-card__header">
+            <span class="ew-tile ew-tile--soft"><Icon name="triangle-alert" size={20} /></span>
+            <div>
+              <p id="incidents-heading">Incidents</p>
+              <p>{model.incidents.length} published reports name this extension</p>
+            </div>
+          </div>
+          <div class="page__rows">
+            {model.incidents.map((incident) => (
+              <div class="ew-row">
+                <span class="page__row-icon page__row-icon--warn">
+                  <Icon name="triangle-alert" size={16} />
+                </span>
+                <div>
+                  <p>
+                    <a href={incident.path}>
+                      <span data-quote>{incident.title}</span>
+                    </a>
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
 
-    <p class="cta"><a href={storeListingUrl()}>{CTA_TEXT}</a></p>
-    <p class="correction">{CORRECTION_NOTICE.replace('{SUPPORT_EMAIL}', supportEmail())}</p>
+    <div class="ew-card page__card page__cta">
+      <a class="ew-btn ew-btn--primary" href={storeListingUrl()}>
+        {CTA_TEXT}
+        <Icon name="arrow-right" size={20} />
+      </a>
+      <p class="page__correction">{CORRECTION_NOTICE.replace('{SUPPORT_EMAIL}', supportEmail())}</p>
+    </div>
   </article>
-
-  <style>
-    .lead { font-size: 1.12rem; margin-top: 1rem; color: var(--muted); max-width: 40rem; }
-
-    .register {
-      background: var(--panel);
-      border: 1px solid var(--panel-edge);
-      border-radius: 14px;
-      padding: 1.35rem 1.5rem;
-      max-width: 46rem;
-      margin-top: 1.4rem;
-    }
-    .register dl {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.1rem 1.75rem;
-      margin: 0;
-    }
-    .fact dt { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
-    .fact dd { margin: 0.15rem 0 0; font-size: 0.98rem; }
-    .fact dd.num { font-family: var(--mono); font-size: 0.95rem; }
-    .fact dd.gone { color: var(--ember); font-weight: 700; }
-    .tag {
-      display: inline-block;
-      margin-left: 0.55rem;
-      padding: 0.04rem 0.55rem;
-      background: var(--ok-dim);
-      border: 1px solid rgba(70, 211, 154, 0.35);
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--ok);
-      vertical-align: 1px;
-    }
-
-    .timeline {
-      list-style: none;
-      margin: 1.4rem 0 0;
-      padding: 0;
-      max-width: 46rem;
-    }
-    .timeline li {
-      display: grid;
-      grid-template-columns: 7rem 1fr;
-      gap: 0 1.4rem;
-      padding: 0.6rem 0 0.6rem 1.5rem;
-      position: relative;
-    }
-    .timeline li::before {
-      content: '';
-      position: absolute;
-      left: 0.28rem;
-      top: 1.1rem;
-      width: 0.42rem;
-      height: 0.42rem;
-      border-radius: 50%;
-      background: var(--beacon);
-      box-shadow: 0 0 9px rgba(255, 122, 69, 0.55);
-    }
-    .timeline li::after {
-      content: '';
-      position: absolute;
-      left: 0.46rem;
-      top: 1.7rem;
-      bottom: -0.6rem;
-      width: 1px;
-      background: var(--panel-edge);
-    }
-    .timeline li:last-child::after { display: none; }
-    .timeline time { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; padding-top: 0.12rem; }
-
-    .permissions {
-      list-style: none;
-      margin: 1.4rem 0 0;
-      padding: 0;
-      max-width: 46rem;
-    }
-    .permissions li {
-      padding: 0.6rem 0.9rem;
-      margin-top: 0.45rem;
-      border: 1px solid var(--panel-edge);
-      border-radius: 10px;
-      background: var(--panel);
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-    }
-    .permissions li:first-child { margin-top: 0; }
-    .flag {
-      display: inline-block;
-      padding: 0.06rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .flag.broad { background: var(--beacon-dim); color: var(--beacon); border: 1px solid rgba(255, 122, 69, 0.3); }
-    .flag.sensitive { background: var(--ember-dim); color: var(--ember); border: 1px solid rgba(255, 98, 89, 0.3); }
-
-    .incidents {
-      list-style: none;
-      margin: 1.4rem 0 0;
-      padding: 0;
-      max-width: 46rem;
-    }
-    .incidents li {
-      padding: 0.6rem 0.9rem;
-      margin-top: 0.45rem;
-      border: 1px solid var(--panel-edge);
-      border-radius: 10px;
-      background: var(--panel);
-    }
-    .incidents li:first-child { margin-top: 0; }
-    .incidents a { border-bottom: 0; }
-
-    .cta a {
-      display: inline-block;
-      margin-top: 2.75rem;
-      padding: 0.75rem 1.5rem;
-      background: var(--beacon);
-      color: #1c1108;
-      border: 0;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 1.02rem;
-      box-shadow: 0 10px 28px rgba(255, 122, 69, 0.3);
-    }
-    .cta a:hover { filter: brightness(1.07); border-bottom: 0; }
-
-    .correction { color: var(--muted); font-size: 0.92rem; margin-top: 1.25rem; }
-
-    @media (max-width: 44rem) {
-      .register dl { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 30rem) {
-      .register dl { grid-template-columns: 1fr; }
-      .timeline li { grid-template-columns: 1fr; gap: 0.1rem 0; }
-    }
-  </style>
 </Base>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ew-space-4);
+    margin: var(--ew-space-4) 0 0;
+  }
+  .facts__item dt {
+    font-family: var(--ew-font-body);
+    font-size: var(--ew-size-small-label);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ew-text-muted);
+  }
+  .facts__item dd {
+    margin: var(--ew-space-1) 0 0;
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ew-ink);
+  }
+  .facts__item .ew-pill { margin-left: var(--ew-space-2); }
+  .facts__item dd.gone { color: var(--ew-danger-700); }
+  .facts__item code {
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    font-style: normal;
+    background: var(--ew-surface-tint);
+    border-radius: var(--ew-radius-sm);
+    padding: 0.1em 0.4em;
+    color: var(--ew-ink);
+  }
+
+  .timeline {
+    list-style: none;
+    margin: var(--ew-space-4) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--ew-space-3);
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: var(--ew-space-4);
+  }
+  .timeline time {
+    font-family: var(--ew-font-body);
+    font-size: 13px;
+    color: var(--ew-text-muted);
+    padding-top: 2px;
+  }
+  .timeline span {
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ew-text);
+  }
+
+  .page__rows { display: grid; gap: var(--ew-space-2); margin-top: var(--ew-space-4); }
+  /* Rows whose text block holds a single line: keep the name style. */
+  .page__rows .ew-row > div > :first-child {
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ew-ink);
+  }
+  .page__row-icon { display: inline-flex; color: var(--ew-text-muted); }
+  .page__row-icon--warn { color: var(--ew-warning-600); }
+  .page__rows a { color: var(--ew-ink); text-decoration: none; }
+  .page__rows a:hover { color: var(--ew-brand-600); text-decoration: underline; }
+  .page__rows code {
+    font-family: var(--ew-font-body);
+    font-style: normal;
+    background: var(--ew-surface-tint);
+    border-radius: var(--ew-radius-sm);
+    padding: 0.1em 0.4em;
+  }
+
+  .page__cta { display: grid; gap: var(--ew-space-4); justify-items: start; }
+  .page__correction {
+    margin: 0;
+    font-family: var(--ew-font-body);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ew-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .timeline li { grid-template-columns: 1fr; gap: var(--ew-space-1); }
+  }
+</style>

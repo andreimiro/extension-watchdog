@@ -12,78 +12,113 @@ const userAgent = `ExtensionWatchdogCrawler/1.0 (+${siteUrl()}/methodology)`;
   path="/methodology/"
   dateModified={today}
 >
-  <article>
+  <article class="page">
     <h1>Methodology</h1>
 
-    <section>
-      <h2>What we crawl</h2>
-      <p>
-        The Chrome Web Store listing and the CRX manifest of each tracked extension: name, publisher
-        (name, website, email, verified badge), user count, rating and rating count, version, and
-        the permissions and host permissions declared in the manifest.
-      </p>
-      <p>We do not scrape review text or analyze extension code.</p>
-    </section>
+    <div class="ew-card page__card page__prose">
+      <section>
+        <h3>What we crawl</h3>
+        <p>
+          The Chrome Web Store listing and the CRX manifest of each tracked extension: name,
+          publisher (name, website, email, verified badge), user count, rating and rating count,
+          version, and the permissions and host permissions declared in the manifest.
+        </p>
+        <p>We do not scrape review text or analyze extension code.</p>
+      </section>
 
-    <section>
-      <h2>How often</h2>
-      <p>
-        A crawler runs every 15 minutes and processes the tracked listings with the oldest last
-        crawl first, at a polite rate of at most a few requests per second. Each listing is
-        therefore crawled about once a day. The public feed is published daily at 03:00 UTC.
-      </p>
-      <p>
-        We identify ourselves to the store with the User-Agent
-        <code>{userAgent}</code>.
-      </p>
-    </section>
+      <section>
+        <h3>How often</h3>
+        <p>
+          A crawler runs every 15 minutes and processes the tracked listings with the oldest last
+          crawl first, at a polite rate of at most a few requests per second. Each listing is
+          therefore crawled about once a day. The public feed is published daily at 03:00 UTC.
+        </p>
+        <p>
+          We identify ourselves to the store with the User-Agent
+          <code>{userAgent}</code>.
+        </p>
+      </section>
 
-    <section>
-      <h2>How changes become signals</h2>
-      <ul>
-        <li>
-          <strong>Owner change.</strong> The publisher name (case-insensitive), website host or
-          email (case-insensitive) differs from the previous snapshot, and both snapshots have the
-          field. A field appearing or disappearing is not an owner change.
-        </li>
-        <li>
-          <strong>Permissions added.</strong> A new version declares permissions or host patterns
-          the previous version did not.
-        </li>
-        <li>
-          <strong>Rating drop.</strong> The store shows a rounded average, so the average of the
-          ratings added since a snapshot about 30 days old is only known within an error bound: the
-          recent average is
-          <code>(next.rating &times; next.count &minus; prev.rating &times; prev.count) / (next.count &minus; prev.count)</code>
-          with a maximum error of
-          <code>((prev.count + next.count) &times; 0.05) / new ratings</code>.
-          We report a drop only when there are at least 20 new ratings and the listed rating beats
-          the recent average by at least 1.0 stars even after subtracting the maximum error, and
-          at most once per 30 days per extension.
-        </li>
-        <li>
-          <strong>Removed from store.</strong> Two consecutive crawls cannot find the listing.
-        </li>
-      </ul>
-    </section>
+      <section>
+        <h3>How changes become signals</h3>
+        <ul>
+          <li>
+            <strong>Owner change.</strong> The publisher name (case-insensitive), website host or
+            email (case-insensitive) differs from the previous snapshot, and both snapshots have
+            the field. A field appearing or disappearing is not an owner change.
+          </li>
+          <li>
+            <strong>Permissions added.</strong> A new version declares permissions or host patterns
+            the previous version did not.
+          </li>
+          <li>
+            <strong>Rating drop.</strong> The store shows a rounded average, so the average of the
+            ratings added since a snapshot about 30 days old is only known within an error bound:
+            the recent average is
+            <code>(next.rating &times; next.count &minus; prev.rating &times; prev.count) / (next.count &minus; prev.count)</code>
+            with a maximum error of
+            <code>((prev.count + next.count) &times; 0.05) / new ratings</code>.
+            We report a drop only when there are at least 20 new ratings and the listed rating
+            beats the recent average by at least 1.0 stars even after subtracting the maximum
+            error, and at most once per 30 days per extension.
+          </li>
+          <li>
+            <strong>Removed from store.</strong> Two consecutive crawls cannot find the listing.
+          </li>
+        </ul>
+      </section>
 
-    <section>
-      <h2>What these pages contain</h2>
-      <p>
-        Every statement on an extension page is a dated fact from a crawl snapshot or a published
-        signal. We do not review extension code, do not classify extensions as trustworthy or
-        otherwise, and do not editorialize. Incidents quote their published sources.
-      </p>
-    </section>
+      <section>
+        <h3>What these pages contain</h3>
+        <p>
+          Every statement on an extension page is a dated fact from a crawl snapshot or a published
+          signal. We do not review extension code, do not classify extensions as trustworthy or
+          otherwise, and do not editorialize. Incidents quote their published sources.
+        </p>
+      </section>
 
-    <section>
-      <h2>Corrections</h2>
-      <p>
-        Something wrong? Email <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a> and we
-        will review it within 2 business days. The crawl currently runs against the
-        {siteSource().kind === 'fixture' ? 'fixture' : 'live'} feed source configured at build
-        time.
-      </p>
-    </section>
+      <section>
+        <h3>Corrections</h3>
+        <p>
+          Something wrong? Email <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a> and we
+          will review it within 2 business days. The crawl currently runs against the
+          {siteSource().kind === 'fixture' ? 'fixture' : 'live'} feed source configured at build
+          time.
+        </p>
+      </section>
+    </div>
   </article>
 </Base>
+
+<style>
+  .page__prose { max-width: 720px; }
+  .page__prose section + section { margin-top: var(--ew-space-6); }
+  .page__prose h3 { margin: 0 0 var(--ew-space-3); }
+  .page__prose p {
+    margin: var(--ew-space-2) 0 0;
+    font-family: var(--ew-font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ew-text);
+  }
+  .page__prose ul {
+    margin: var(--ew-space-2) 0 0;
+    padding-left: 20px;
+    display: grid;
+    gap: var(--ew-space-2);
+  }
+  .page__prose li {
+    font-family: var(--ew-font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ew-text);
+  }
+  .page__prose code {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--ew-surface-tint);
+    border-radius: var(--ew-radius-sm);
+    padding: 0.1em 0.4em;
+  }
+  .page__prose strong { color: var(--ew-ink); }
+</style>

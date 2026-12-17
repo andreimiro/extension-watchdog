@@ -1,0 +1,66 @@
+---
+import { storeListingUrl } from '../lib/env';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  activeNav?: 'how' | 'check' | 'database' | 'pricing' | 'faq';
+}
+
+const { activeNav } = Astro.props;
+const cta = storeListingUrl();
+
+const links = [
+  { key: 'how', text: 'How it works', href: '/#how-it-works' },
+  { key: 'check', text: 'What we check', href: '/#what-we-check' },
+  { key: 'database', text: 'Extension database', href: '/extensions/' },
+  { key: 'pricing', text: 'Pricing', href: '/#pricing' },
+  { key: 'faq', text: 'FAQ', href: '/#faq' },
+] as const;
+---
+
+<header class="site-header">
+  <div class="ew-container site-header__row">
+    <Logo />
+    <nav class="site-nav" aria-label="Site">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class="site-nav__link"
+            aria-current={activeNav === link.key ? 'page' : undefined}
+          >
+            {link.text}
+          </a>
+        ))
+      }
+    </nav>
+    <a class="ew-btn ew-btn--primary ew-btn--pill site-header__cta" href={cta}>
+      Add to Chrome
+      <Icon name="arrow-right" size={16} />
+    </a>
+    <details class="site-menu">
+      <summary class="site-menu__summary">
+        <Icon name="menu" size={20} />
+        <span>Menu</span>
+      </summary>
+      <nav class="site-menu__nav" aria-label="Site">
+        {
+          links.map((link) => (
+            <a
+              href={link.href}
+              class="site-menu__link"
+              aria-current={activeNav === link.key ? 'page' : undefined}
+            >
+              {link.text}
+            </a>
+          ))
+        }
+        <a class="ew-btn ew-btn--primary ew-btn--pill site-menu__cta" href={cta}>
+          Add to Chrome
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </nav>
+    </details>
+  </div>
+</header>

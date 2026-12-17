@@ -1,0 +1,28 @@
+---
+/**
+ * Pure decoration (design-system section 5): blobs, dot grids and sparkles.
+ * Every instance must be aria-hidden; the classes already disable pointer
+ * events. Position through the `style` prop; color through the `tone` prop.
+ */
+interface Props {
+  kind: 'blob' | 'dots' | 'sparkle';
+  tone?: 'blue' | 'cyan';
+  style?: string;
+}
+
+const { kind, tone, style } = Astro.props;
+---
+
+{
+  kind === 'blob' && (
+    <div class:list={['ew-blob', { 'decor-blob--blue': tone === 'blue', 'decor-blob--cyan': tone === 'cyan' }]} aria-hidden="true" style={style} />
+  )
+}
+{kind === 'dots' && <div class="ew-dots" aria-hidden="true" style={style} />}
+{kind === 'sparkle' && <span class="ew-sparkle" aria-hidden="true" style={style}>+</span>}
+
+<style>
+  .ew-blob, .ew-dots, .ew-sparkle { z-index: -1; }
+  .decor-blob--blue { background: var(--ew-blob-blue); }
+  .decor-blob--cyan { background: var(--ew-blob-cyan); }
+</style>

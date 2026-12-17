@@ -1,4 +1,6 @@
 ---
+import { tileColorFor, tileLetter } from '@watchdog/brand';
+import Icon from '../../components/Icon.astro';
 import Base from '../../layouts/Base.astro';
 import { INCIDENT_STEPS } from '../../lib/copy';
 import { loadSiteData } from '../../lib/data';
@@ -31,78 +33,135 @@ const { model } = Astro.props;
   path={model.path}
   dateModified={model.date}
 >
-  <article>
+  <article class="page">
     <h1>{model.title}</h1>
-    <p class="dateline"><time>{model.date}</time></p>
-    <blockquote class="summary" data-quote>{model.summary}</blockquote>
+    <p class="page__dateline"><time>{model.date}</time></p>
+    <blockquote class="page__summary" data-quote>{model.summary}</blockquote>
 
-    <section aria-labelledby="check-heading">
-      <h2 id="check-heading">How to check if you are affected</h2>
-      {INCIDENT_STEPS.map((step) => (
-        <p>{step}</p>
-      ))}
+    <section class="ew-card page__card" aria-labelledby="check-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="circle-check" size={20} /></span>
+        <div>
+          <p id="check-heading">How to check if you are affected</p>
+          <p>{INCIDENT_STEPS.length} steps</p>
+        </div>
+      </div>
+      {INCIDENT_STEPS.map((step) => <p class="page__step">{step}</p>)}
     </section>
 
-    <section aria-labelledby="affected-heading">
-      <h2 id="affected-heading">Extensions named in this incident</h2>
-      <ul class="named">
-        {model.affected.map((extension) => (
-          <li>
-            {extension.path ? <a href={extension.path}>{extension.name}</a> : extension.name}
-          </li>
-        ))}
-      </ul>
+    <section class="ew-card page__card" aria-labelledby="affected-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="target" size={20} /></span>
+        <div>
+          <p id="affected-heading">Extensions named in this incident</p>
+          <p>Named in the incident's published sources</p>
+        </div>
+      </div>
+      <div class="page__rows">
+        {
+          model.affected.map((extension) => (
+            <div class="ew-row">
+              <span class:list={['ew-tile', `ew-tile--${tileColorFor(extension.id)}`]}>
+                {tileLetter(extension.name)}
+              </span>
+              <div>
+                <p>
+                  {extension.path ? (
+                    <a href={extension.path}>
+                      <span data-quote>{extension.name}</span>
+                    </a>
+                  ) : (
+                    <span data-quote>{extension.name}</span>
+                  )}
+                </p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
     </section>
 
-    <section aria-labelledby="sources-heading">
-      <h2 id="sources-heading">Sources</h2>
-      <ul class="sources">
-        {model.sourceUrls.map((url) => (
-          <li><a href={url} rel="nofollow">{url}</a></li>
-        ))}
+    <section class="ew-card page__card" aria-labelledby="sources-heading">
+      <div class="ew-card__header">
+        <span class="ew-tile ew-tile--soft"><Icon name="chevron-right" size={20} /></span>
+        <div>
+          <p id="sources-heading">Sources</p>
+        </div>
+      </div>
+      <ul class="page__sources">
+        {
+          model.sourceUrls.map((url) => (
+            <li>
+              <Icon name="chevron-right" size={14} />
+              <a href={url} rel="nofollow">{url}</a>
+            </li>
+          ))
+        }
       </ul>
     </section>
   </article>
-
-  <style>
-    .dateline { color: var(--muted); margin-top: 0.9rem; font-family: var(--mono); font-size: 0.9rem; }
-    .summary {
-      margin: 1.6rem 0 0;
-      padding: 1.05rem 1.35rem;
-      border-left: 3px solid var(--beacon);
-      border-radius: 0 12px 12px 0;
-      background: var(--beacon-dim);
-      font-family: var(--display);
-      font-size: 1.2rem;
-      line-height: 1.55;
-      max-width: 40rem;
-    }
-    .named, .sources {
-      list-style: none;
-      margin: 1.3rem 0 0;
-      padding: 0;
-      max-width: 46rem;
-    }
-    .named li {
-      padding: 0.6rem 0.95rem;
-      margin-top: 0.45rem;
-      border: 1px solid var(--panel-edge);
-      border-radius: 10px;
-      background: var(--panel);
-    }
-    .named li:first-child { margin-top: 0; }
-    .sources li {
-      padding: 0.55rem 0.95rem;
-      margin-top: 0.45rem;
-      border: 1px solid var(--panel-edge);
-      border-radius: 10px;
-      background: var(--panel);
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      overflow-wrap: anywhere;
-    }
-    .sources li:first-child { margin-top: 0; }
-    .sources a { color: var(--muted); border-bottom-color: transparent; }
-    .sources a:hover { color: var(--text); border-bottom-color: var(--beacon); }
-  </style>
 </Base>
+
+<style>
+  .page__dateline {
+    margin: 0 0 var(--ew-space-4);
+    font-family: var(--ew-font-body);
+    font-size: 13px;
+    color: var(--ew-text-muted);
+  }
+  .page__summary {
+    margin: 0;
+    padding: var(--ew-space-4) var(--ew-space-5);
+    border-left: 3px solid var(--ew-warning-600);
+    border-radius: 0 var(--ew-radius-md) var(--ew-radius-md) 0;
+    background: var(--ew-warning-50);
+    font-family: var(--ew-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ew-ink);
+  }
+  .page__step {
+    margin: var(--ew-space-2) 0 0;
+    font-family: var(--ew-font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ew-text);
+  }
+  .page__step:first-of-type { margin-top: var(--ew-space-4); }
+
+  .page__rows { display: grid; gap: var(--ew-space-2); margin-top: var(--ew-space-4); }
+  .page__rows .ew-row > div > :first-child {
+    font-family: var(--ew-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ew-ink);
+  }
+  .page__rows a { color: var(--ew-ink); text-decoration: none; }
+  .page__rows a:hover { color: var(--ew-brand-600); text-decoration: underline; }
+
+  .page__sources {
+    list-style: none;
+    margin: var(--ew-space-4) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--ew-space-2);
+  }
+  .page__sources li {
+    display: flex;
+    align-items: center;
+    gap: var(--ew-space-2);
+    padding: var(--ew-space-3);
+    border: 1px solid var(--ew-border);
+    border-radius: var(--ew-radius-md);
+    background: var(--ew-surface);
+  }
+  .page__sources li :global(svg) { color: var(--ew-text-muted); flex: none; }
+  .page__sources a {
+    font-family: var(--ew-font-body);
+    font-size: 13px;
+    color: var(--ew-text);
+    overflow-wrap: anywhere;
+  }
+</style>

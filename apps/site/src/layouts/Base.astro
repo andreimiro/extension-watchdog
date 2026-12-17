@@ -1,14 +1,19 @@
 ---
+import '@watchdog/brand/styles.css';
+import logoMark from '@watchdog/brand/assets/logo-mark.svg?raw';
 import { siteUrl, supportEmail } from '../lib/env';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 
 interface Props {
   title: string;
   description: string;
   path: string;
   dateModified: string;
+  activeNav?: 'how' | 'check' | 'database' | 'pricing' | 'faq';
 }
 
-const { title, description, path, dateModified } = Astro.props;
+const { title, description, path, dateModified, activeNav } = Astro.props;
 const canonical = `${siteUrl()}${path}`;
 // Astro escapes text nodes but not "<" in attribute values, and the description
 // embeds a third-party-controlled extension name; set:html keeps full control
@@ -26,6 +31,7 @@ const jsonLd = JSON.stringify({
   name: title,
   dateModified,
 }).replace(/</g, '\\u003c');
+const favicon = `data:image/svg+xml,${encodeURIComponent(logoMark)}`;
 ---
 
 <!doctype html>
@@ -33,170 +39,196 @@ const jsonLd = JSON.stringify({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <title>{title}</title>
     <Fragment set:html={`<meta name="description" content="${metaDescription}">`} />
     <link rel="canonical" href={canonical} />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23141a1d'/%3E%3Ccircle cx='10' cy='10' r='6.2' fill='none' stroke='%23ff7a45' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='10' r='2.6' fill='%23ff7a45'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href={favicon} />
     <script type="application/ld+json" set:html={jsonLd} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;600;700&display=swap"
-    />
     <style is:global>
-      :root {
-        --night: #12171a;
-        --panel: #1a2226;
-        --panel-edge: rgba(255, 255, 255, 0.08);
-        --text: #e9eef1;
-        --muted: #97a4ac;
-        --beacon: #ff7a45;
-        --beacon-dim: rgba(255, 122, 69, 0.14);
-        --ok: #46d39a;
-        --ok-dim: rgba(70, 211, 154, 0.12);
-        --ember: #ff6259;
-        --ember-dim: rgba(255, 98, 89, 0.12);
-        --display: 'Space Grotesk', system-ui, sans-serif;
-        --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        --mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
-        --measure: 64rem;
+      .ew-container {
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: var(--ew-space-6);
       }
 
       * { box-sizing: border-box; }
 
       body {
-        margin: 0;
-        font-family: var(--sans);
-        font-size: 1.0625rem;
-        line-height: 1.65;
-        color: var(--text);
-        background:
-          radial-gradient(1100px 460px at 70% -180px, rgba(255, 122, 69, 0.09), transparent 60%),
-          radial-gradient(900px 420px at 12% -160px, rgba(70, 211, 154, 0.05), transparent 55%),
-          var(--night);
-        background-attachment: fixed;
-        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      main { display: block; flex: 1 0 auto; }
+      main h1 {
+        font-size: 48px;
+        line-height: 1.1;
       }
 
-      h1, h2 {
-        font-family: var(--display);
-        line-height: 1.14;
-        letter-spacing: -0.015em;
-        margin: 0;
-        text-wrap: balance;
+      .site-header { height: 80px; }
+      /* The wordmark is a link, but it must read as the logo: plain ink, no underline. */
+      .ew-logo {
+        color: var(--ew-ink);
+        text-decoration: none;
       }
-      h1 { font-size: clamp(2.15rem, 4.8vw, 3.35rem); font-weight: 700; }
-      h2 { font-size: 1.45rem; margin-top: 3rem; font-weight: 700; }
-
-      p { margin: 0.85rem 0 0; max-width: 44rem; }
-      a { color: var(--beacon); text-decoration: none; border-bottom: 1px solid rgba(255, 122, 69, 0.35); }
-      a:hover { border-bottom-color: var(--beacon); }
-      code {
-        font-family: var(--mono);
-        font-size: 0.9em;
-        background: rgba(255, 255, 255, 0.07);
-        padding: 0.15em 0.4em;
-        border-radius: 4px;
-      }
-
-      a:focus-visible {
-        outline: 2px solid var(--beacon);
-        outline-offset: 3px;
-        border-radius: 2px;
-      }
-
-      .wrap {
-        max-width: var(--measure);
-        margin: 0 auto;
-        padding: 0 1.25rem;
-      }
-
-      header.site { border-bottom: 1px solid var(--panel-edge); }
-      header.site .wrap {
+      .site-header__row {
         display: flex;
         align-items: center;
-        gap: 1.5rem;
-        padding-top: 1rem;
-        padding-bottom: 1rem;
+        gap: var(--ew-space-6);
+        height: 100%;
       }
-      .wordmark {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        font-family: var(--display);
-        font-weight: 700;
-        font-size: 1.08rem;
-        color: var(--text);
+      .site-nav {
+        display: flex;
+        gap: var(--ew-space-6);
+        margin-inline: auto;
+      }
+      .site-nav__link {
+        font-family: var(--ew-font-body);
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--ew-text);
         text-decoration: none;
-        border-bottom: 0;
       }
-      .wordmark svg { display: block; }
-      header.site nav { margin-left: auto; display: flex; gap: 1.4rem; }
-      header.site nav a {
-        font-size: 0.95rem;
-        color: var(--muted);
-        border-bottom: 0;
+      .site-nav__link:hover { text-decoration: underline; }
+      .site-nav__link[aria-current='page'] { color: var(--ew-ink); }
+
+      .site-menu { display: none; }
+
+      .site-footer {
+        border-top: 1px solid var(--ew-border);
+        padding-block: var(--ew-space-6);
       }
-      header.site nav a:hover { color: var(--text); }
-
-      main { display: block; padding: 3.5rem 0 5rem; }
-
-      footer.site {
-        border-top: 1px solid var(--panel-edge);
-        font-size: 0.92rem;
-        color: var(--muted);
-        padding: 1.2rem 0;
+      .site-footer__row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--ew-space-5);
       }
-      footer.site p { margin: 0; }
-      footer.site a { color: var(--muted); border-bottom-color: rgba(151, 164, 172, 0.4); }
-      footer.site a:hover { color: var(--text); }
-
-      @media (max-width: 50rem) {
-        header.site .wrap { flex-wrap: wrap; row-gap: 0.35rem; }
-        header.site nav { margin-left: 0; }
-        main { padding-top: 2.5rem; }
+      .site-footer__nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--ew-space-5);
+        margin-left: auto;
+      }
+      .site-footer__nav a {
+        font-family: var(--ew-font-body);
+        font-size: 13px;
+        color: var(--ew-text-muted);
+        text-decoration: none;
+      }
+      .site-footer__nav a:hover { text-decoration: underline; }
+      .site-footer__copy {
+        margin: 0;
+        font-family: var(--ew-font-body);
+        font-size: 13px;
+        color: var(--ew-text-muted);
       }
 
-      @media (prefers-reduced-motion: reduce) {
-        * { transition: none !important; }
+      .ew-section { padding-block: var(--ew-space-8); }
+      .ew-section > h2 { text-align: center; }
+
+      .page { padding-block: var(--ew-space-8) var(--ew-space-9); }
+      .page h1 { margin: 0 0 var(--ew-space-4); }
+      .page__lead {
+        max-width: 720px;
+        margin: 0 0 var(--ew-space-6);
+        font-size: 18px;
+        line-height: 1.6;
+        color: var(--ew-text);
+      }
+      .page__card + .page__card,
+      .page__section + .page__card,
+      .page__card + .page__section,
+      .page__section + .page__section,
+      .page__summary + .page__card,
+      .page__summary + .page__section { margin-top: var(--ew-space-5); }
+      .page__card h2,
+      .page__section h2 { margin: 0 0 var(--ew-space-4); }
+
+      /* Brand styles the first and last child of a row's or card header's text
+         block; blocks with more children still need their margins reset and the
+         middle description styled like the last one. */
+      .ew-row p,
+      .ew-card__header p { margin: 0; }
+      .ew-row > :nth-child(2) > p + p {
+        font-family: var(--ew-font-body);
+        font-size: var(--ew-size-row-desc);
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--ew-text-muted);
+      }
+
+      /* A card header whose text block holds only a title must still render
+         that title in the card-title style, not the trailing-subtitle style. */
+      .ew-card .ew-card__header > :nth-child(2) > :only-child {
+        font-family: var(--ew-font-display);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--ew-ink);
+      }
+
+      @media (max-width: 1023px) {
+        .site-nav { display: none; }
+        .site-menu { display: block; position: relative; }
+        .site-menu__summary {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--ew-space-1);
+          cursor: pointer;
+          list-style: none;
+          font-family: var(--ew-font-body);
+          font-size: 15px;
+          font-weight: 500;
+          color: var(--ew-text);
+        }
+        .site-menu__summary::-webkit-details-marker { display: none; }
+        .site-menu__nav {
+          position: absolute;
+          right: 0;
+          top: 100%;
+          z-index: 10;
+          display: grid;
+          min-width: 220px;
+          padding: var(--ew-space-2);
+          background: var(--ew-surface);
+          border: 1px solid var(--ew-border);
+          border-radius: var(--ew-radius-md);
+          box-shadow: var(--ew-shadow-float);
+        }
+        .site-menu__link {
+          padding: var(--ew-space-3);
+          border-radius: var(--ew-radius-sm);
+          font-family: var(--ew-font-body);
+          font-size: 15px;
+          font-weight: 500;
+          color: var(--ew-text);
+          text-decoration: none;
+        }
+        .site-menu__link:hover { background: var(--ew-surface-tint); }
+        .site-menu__link[aria-current='page'] { color: var(--ew-ink); }
+        /* The header still shows the CTA pill on tablets; the menu copy is phone-only. */
+        .site-menu__cta { display: none; }
+      }
+
+      @media (max-width: 767px) {
+        /* The header CTA does not fit next to the wordmark; the menu carries it. */
+        .site-header__cta { display: none; }
+        .site-menu__cta {
+          display: inline-flex;
+          justify-content: center;
+        }
       }
     </style>
   </head>
   <body>
-    <header class="site">
-      <div class="wrap">
-        <a class="wordmark" href="/">
-          <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="10" cy="10" r="7.6" fill="none" stroke="#ff7a45" stroke-width="1.7"/>
-            <circle cx="10" cy="10" r="3.4" fill="#ff7a45"/>
-          </svg>
-          Extension Watchdog
-        </a>
-        <nav aria-label="Site">
-          <a href="/incidents/">Incidents</a>
-          <a href="/methodology/">Methodology</a>
-          <a href="/privacy/">Privacy</a>
-        </nav>
-      </div>
-    </header>
+    <SiteHeader activeNav={activeNav} />
     <main>
-      <div class="wrap">
+      <div class="ew-container">
         <slot />
       </div>
     </main>
-    <footer class="site">
-      <div class="wrap">
-        <p>
-          Extension Watchdog is open source (MIT). Something wrong? Email
-          <a href={`mailto:${supportEmail()}`}>{supportEmail()}</a>
-          and we will review it within 2 business days.
-        </p>
-      </div>
-    </footer>
+    <SiteFooter />
   </body>
 </html>

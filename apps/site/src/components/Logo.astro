@@ -1,0 +1,14 @@
+---
+import logoMark from '@watchdog/brand/assets/logo-mark.svg?raw';
+
+interface Props {
+  href?: string;
+}
+
+const { href = '/' } = Astro.props;
+---
+
+<a class="ew-logo" href={href} aria-label="Extension Watchdog home">
+  <Fragment set:html={logoMark} />
+  <span class="ew-logo__wordmark">Extension Watchdog</span>
+</a>
