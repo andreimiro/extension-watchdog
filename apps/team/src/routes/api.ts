@@ -45,10 +45,11 @@ apiRoutes.post('/api/enroll', async (c) => {
     return c.json({ error: 'Invalid request' }, 400);
   }
 
+  const tokenHash = await hashToken(token);
   const tokenRow = await c.env.DB.prepare(
     'SELECT team_id FROM enrollment_tokens WHERE token_hash = ? AND revoked_at IS NULL',
   )
-    .bind(await hashToken(token))
+    .bind(tokenHash)
     .first<{ team_id: string }>();
   if (!tokenRow) {
     return c.json({ error: 'Invalid enrollment token' }, 401);
@@ -63,23 +64,40 @@ apiRoutes.post('/api/enroll', async (c) => {
     return c.json({ error: 'Invalid enrollment token' }, 401);
   }
 
-  const allowed = await allowedDeviceIds(c.env.DB, team.id, team.seat_limit);
-  if (allowed.size >= team.seat_limit) {
+  const deviceId = crypto.randomUUID();
+  const deviceKey = newToken();
+  const deviceLabel = typeof label === 'string' && label.trim() ? label.trim() : 'Device';
+  const now = c.get('deps').now().toISOString();
+  // Single-statement claim: seat count and token validity are re-checked at
+  // insert time, so parallel enrollments cannot both take the last seat or
+  // slip past a concurrent revoke.
+  const enroll = await c.env.DB.prepare(
+    `INSERT INTO devices (id, team_id, label, key_hash, enrolled_at)
+     SELECT ?, t.id, ?, ?, ?
+     FROM teams t
+     WHERE t.id = ?
+       AND (SELECT COUNT(*) FROM devices d WHERE d.team_id = t.id AND d.removed_at IS NULL) < t.seat_limit
+       AND EXISTS (SELECT 1 FROM enrollment_tokens k
+                   WHERE k.team_id = t.id AND k.token_hash = ? AND k.revoked_at IS NULL)`,
+  )
+    .bind(deviceId, deviceLabel, await hashToken(deviceKey), now, team.id, tokenHash)
+    .run();
+  if (enroll.meta.changes !== 1) {
+    // The claim lost: either the token was revoked or the seats filled while
+    // this request was in flight. The follow-up read only picks the message.
+    const stillValid = await c.env.DB.prepare(
+      'SELECT 1 AS ok FROM enrollment_tokens WHERE token_hash = ? AND revoked_at IS NULL',
+    )
+      .bind(tokenHash)
+      .first();
+    if (!stillValid) {
+      return c.json({ error: 'Invalid enrollment token' }, 401);
+    }
     return c.json(
       { error: `Seat limit reached (${team.seat_limit} devices). Ask your admin to add seats.` },
       402,
     );
   }
-
-  const deviceId = crypto.randomUUID();
-  const deviceKey = newToken();
-  const now = c.get('deps').now().toISOString();
-  await c.env.DB.prepare(
-    `INSERT INTO devices (id, team_id, label, key_hash, enrolled_at)
-     VALUES (?, ?, ?, ?, ?)`,
-  )
-    .bind(deviceId, team.id, typeof label === 'string' && label.trim() ? label.trim() : 'Device', await hashToken(deviceKey), now)
-    .run();
 
   return c.json({ deviceId, deviceKey, teamName: team.name });
 });
