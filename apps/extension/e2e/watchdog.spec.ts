@@ -140,3 +140,95 @@ test('a bad feed signature shows the unavailable line and keeps local checks', a
     await rm(userDir, { recursive: true, force: true });
   }
 });
+
+test('loads bundled fonts, keeps network to the feed, and screenshots both surfaces', async () => {
+  const { privateKeyHex, publicKeyHex } = await generateKeyPair();
+  const port = 4601;
+  const fixture = await makeFixtureExtension(
+    await mkdtemp(join(tmpdir(), 'watchdog-fixture-')),
+    'Fixture Tab Tidy',
+  );
+  const feedServer: FeedServer = await serveFeed(port, feedWithOwnerChange(fixture.id), privateKeyHex);
+  const built = await buildExtension(`http://127.0.0.1:${port}`, publicKeyHex);
+  const { context, userDir } = await launch(built.dir, fixture.dir);
+  const requests: string[] = [];
+  context.on('request', (request) => requests.push(request.url()));
+  try {
+    const id = await watchdogId(context);
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`chrome-extension://${id}/dashboard.html`);
+    await expect(page.getByText('Your extensions')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText('Publisher changed', { exact: true })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check('600 14px "Inter Variable"'))).toBe(true);
+
+    // DOM checks: computed styles equal the design-system tokens
+    // (extension type column, status mapping colors, gauge marker position).
+    const riskWord = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('.ew-app__risk-word');
+      const style = el ? getComputedStyle(el) : null;
+      return {
+        text: el?.textContent ?? '(missing)',
+        fontFamily: style?.fontFamily ?? '(missing)',
+        fontSize: style?.fontSize ?? '(missing)',
+        color: style?.color ?? '(missing)',
+      };
+    });
+    expect(riskWord.text).toBe('Medium');
+    expect(riskWord.fontFamily.startsWith('"Plus Jakarta Sans Variable"')).toBe(true);
+    expect(riskWord.fontSize).toBe('20px');
+    expect(riskWord.color).toBe('rgb(168, 112, 15)'); // --ew-warning-600
+    expect(
+      await page.evaluate(() => getComputedStyle(document.querySelector('.ew-row--warn')!).backgroundColor),
+    ).toBe('rgb(254, 242, 226)'); // --ew-warning-50
+    // Gauge marker at 50%: Chromium resolves the percentage against the
+    // 200px track, so the used position is 100px from the left edge.
+    const gauge = await page.evaluate(() => ({
+      pos: (document.querySelector('.ew-gauge') as HTMLElement | null)?.style.getPropertyValue(
+        '--ew-gauge-pos',
+      ),
+      markerLeft: getComputedStyle(document.querySelector('.ew-gauge__marker')!).left,
+      trackWidth: getComputedStyle(document.querySelector('.ew-gauge__track')!).width,
+    }));
+    expect(gauge.pos).toBe('50%');
+    expect(gauge.trackWidth).toBe('200px');
+    expect(gauge.markerLeft).toBe('100px');
+
+    await page.screenshot({ path: 'test-results/dashboard.png' });
+
+    const panel = await context.newPage();
+    await panel.setViewportSize({ width: 380, height: 800 });
+    await panel.goto(`chrome-extension://${id}/sidepanel.html`);
+    await expect(panel.getByText('Your extensions')).toBeVisible({ timeout: 60_000 });
+    await panel.evaluate(() => document.fonts.ready);
+    expect(await panel.evaluate(() => document.fonts.check('600 14px "Inter Variable"'))).toBe(true);
+
+    // The panel uses the extension type column: 11px pills in the body font.
+    const pill = await panel.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('.ew-pill');
+      const style = el ? getComputedStyle(el) : null;
+      return {
+        fontSize: style?.fontSize ?? '(missing)',
+        fontFamily: style?.fontFamily ?? '(missing)',
+      };
+    });
+    expect(pill.fontSize).toBe('11px');
+    expect(pill.fontFamily.startsWith('"Inter Variable"')).toBe(true);
+
+    await panel.screenshot({ path: 'test-results/sidepanel.png' });
+
+    // No network beyond the extension's own origin and the two feed files.
+    const offenders = requests.filter(
+      (url) =>
+        !url.startsWith('chrome-extension://') && !url.startsWith(`http://127.0.0.1:${port}/v1/`),
+    );
+    expect(offenders).toEqual([]);
+  } finally {
+    await context.close();
+    await feedServer.close();
+    await built.cleanup();
+    await rm(fixture.dir, { recursive: true, force: true });
+    await rm(userDir, { recursive: true, force: true });
+  }
+});
