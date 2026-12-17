@@ -90,15 +90,24 @@ const checkIcons = ['refresh-cw', 'lock', 'star', 'triangle-alert', 'bell'] as c
     <h2>FAQ</h2>
     <div class="faq">
       <details class="ew-card faq__item" open>
-        <summary>{FAQ_MANAGEMENT_QUESTION}</summary>
+        <summary>
+          {FAQ_MANAGEMENT_QUESTION}
+          <span class="faq__chevron"><Icon name="chevron-down" size={16} /></span>
+        </summary>
         <p>{FAQ_MANAGEMENT_ANSWER}</p>
       </details>
       <details class="ew-card faq__item">
-        <summary>{FAQ_PRIVACY_QUESTION}</summary>
+        <summary>
+          {FAQ_PRIVACY_QUESTION}
+          <span class="faq__chevron"><Icon name="chevron-down" size={16} /></span>
+        </summary>
         <p>{FAQ_PRIVACY_ANSWER}</p>
       </details>
       <details class="ew-card faq__item">
-        <summary>{FAQ_OPEN_SOURCE_QUESTION}</summary>
+        <summary>
+          {FAQ_OPEN_SOURCE_QUESTION}
+          <span class="faq__chevron"><Icon name="chevron-down" size={16} /></span>
+        </summary>
         <p
           set:html={FAQ_OPEN_SOURCE_ANSWER.replace(
             'GitHub',
@@ -156,13 +165,25 @@ const checkIcons = ['refresh-cw', 'lock', 'star', 'triangle-alert', 'bell'] as c
     margin: var(--ew-space-6) auto 0;
   }
   .faq__item summary {
+    display: flex;
+    align-items: center;
     cursor: pointer;
+    list-style: none;
     font-family: var(--ew-font-display);
     font-size: var(--ew-size-h3);
     font-weight: 700;
     line-height: 1.3;
     color: var(--ew-ink);
   }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__chevron {
+    display: inline-flex;
+    margin-left: auto;
+    flex: none;
+    color: var(--ew-text-muted);
+    transition: transform 0.15s ease;
+  }
+  .faq__item[open] .faq__chevron { transform: rotate(180deg); }
   .faq__item p { margin: var(--ew-space-3) 0 0; color: var(--ew-text); }
 
   @media (max-width: 767px) {

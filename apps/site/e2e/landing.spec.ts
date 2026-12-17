@@ -249,6 +249,16 @@ test.describe('landing acceptance (landing-hero.md section 9)', () => {
     await expect(logo).toHaveCSS('text-decoration-line', 'none');
     await expect(logo).toHaveCSS('color', 'rgb(10, 22, 64)');
   });
+
+  test('FAQ summaries use the brand chevron, not the default marker', async ({ page }) => {
+    await page.goto('/');
+    const summaries = page.locator('.faq__item summary');
+    await expect(summaries).toHaveCount(3);
+    for (const summary of await summaries.all()) {
+      await expect(summary).toHaveCSS('list-style-type', 'none');
+      await expect(summary.locator('svg').last()).toBeVisible();
+    }
+  });
 });
 
 test.describe('hero metrics at 1440 (landing-hero.md section 4)', () => {
@@ -289,17 +299,31 @@ test.describe('hero metrics at 1440 (landing-hero.md section 4)', () => {
     expect(overlap).toBe(false);
   });
 
-  test('floating card B clears the risk footer text', async ({ page }) => {
+  test('floating card B anchors at the card corner, clear of the copy column', async ({ page }) => {
     await page.goto('/');
     const cardB = page.locator('.hero-float--b');
-    await expect(cardB).toHaveCSS('left', '-130px');
+    await expect(cardB).toHaveCSS('left', '-40px');
 
-    const overlap = await page.evaluate(() => {
+    const geometry = await page.evaluate(() => {
       const b = document.querySelector('.hero-float--b')!.getBoundingClientRect();
-      const risk = document.querySelector('.preview-card__risk-text')!.getBoundingClientRect();
-      return b.left < risk.right && risk.left < b.right && b.top < risk.bottom && risk.top < b.bottom;
+      const bar = document.querySelector('.preview-card__infobar')!.getBoundingClientRect();
+      const targets = [
+        document.querySelector('.hero__actions')!,
+        document.querySelector('.hero__trust')!,
+        document.querySelector('.preview-card__risk-text')!,
+      ];
+      const hits = (t: DOMRect) =>
+        b.left < t.right && t.left < b.right && b.top < t.bottom && t.top < b.bottom;
+      return {
+        overCopy: targets.some(hits),
+        // "Below the info bar" (landing-hero.md): B's top never rises above it.
+        belowInfobar: b.top >= bar.bottom,
+        bTop: Math.round(b.top),
+        infobarBottom: Math.round(bar.bottom),
+      };
     });
-    expect(overlap).toBe(false);
+    expect(geometry.overCopy).toBe(false);
+    expect(geometry.belowInfobar, JSON.stringify(geometry)).toBe(true);
   });
 
   test('the risk footer sits 20px below the last preview row', async ({ page }) => {
@@ -364,11 +388,26 @@ test.describe('mobile header and card at 390px', () => {
     await expect(page.locator('.site-menu__nav')).toContainText('Add to Chrome');
   });
 
-  test('the preview card title fits on one line', async ({ page }) => {
+  test('the preview card title fits on one line, clear of the pill', async ({ page }) => {
     await page.goto('/');
     const title = page.locator('.preview-card .ew-card__header > div > :first-child');
     const box = await title.boundingBox();
     expect(box?.height, 'single line').toBeLessThanOrEqual(21);
+
+    const intersection = await page.evaluate(() => {
+      const title = document
+        .querySelector('.preview-card .ew-card__header > div > :first-child')!
+        .getBoundingClientRect();
+      const pill = document
+        .querySelector('.preview-card .ew-card__header > :nth-child(3)')!
+        .getBoundingClientRect();
+      return {
+        hit: title.left < pill.right && pill.left < title.right && title.top < pill.bottom && pill.top < title.bottom,
+        title: [title.left, title.top, title.right, title.bottom].map((v) => Math.round(v)),
+        pill: [pill.left, pill.top, pill.right, pill.bottom].map((v) => Math.round(v)),
+      };
+    });
+    expect(intersection.hit, JSON.stringify(intersection)).toBe(false);
   });
 
   test('the risk gauge stacks only below the 420px stacking point', async ({ page }) => {
@@ -435,6 +474,14 @@ test.describe('layout invariants across pages', () => {
     for (const gap of gaps) {
       expect(gap).toBeGreaterThanOrEqual(16);
     }
+  });
+
+  test('row links use the brand link treatment, not the browser default', async ({ page }) => {
+    await page.goto('/incidents/2026-12-coupon-affiliate-injection/');
+    const link = page.locator('.page__rows .ew-row a').first();
+    await expect(link).toBeVisible();
+    await expect(link).toHaveCSS('color', 'rgb(10, 22, 64)');
+    await expect(link).toHaveCSS('text-decoration-line', 'none');
   });
 });
 

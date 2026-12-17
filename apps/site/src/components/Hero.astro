@@ -212,8 +212,10 @@ const [swooshStart, swooshEnd] = swooshColors as [string, string];
   }
   .hero-float--a { top: -48px; right: -32px; }
   .hero-float--b {
-    bottom: 72px;
-    left: -130px;
+    /* Top flush with the card's bottom edge: below the info bar, mirroring
+       card A above the top edge (landing-hero.md). */
+    bottom: -88px;
+    left: -40px;
     width: 150px;
     flex-direction: column;
     align-items: stretch;

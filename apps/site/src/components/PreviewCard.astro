@@ -158,12 +158,14 @@ const rows = [
   }
 
   @media (max-width: 767px) {
-    /* "Your extensions" must stay on one line: the text block may not shrink
-       below the title, and the pill moves to its own row when space runs out. */
+    /* "Your extensions" must stay on one line and the pill must drop to its
+       own row: the text block refuses to shrink below the title, so the
+       header line actually wraps instead of overflowing under the pill. */
     .preview-card .ew-card__header {
       flex-wrap: wrap;
       row-gap: var(--ew-space-2);
     }
+    .preview-card .ew-card__header > div { min-width: max-content; }
     .preview-card .ew-card__header > div > :first-child { white-space: nowrap; }
   }
 </style>
