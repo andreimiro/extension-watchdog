@@ -68,3 +68,18 @@ export async function originGuard(c: Context<AppEnv>, next: Next): Promise<Respo
   }
   return c.text('Forbidden', 403);
 }
+
+/** Deletes session and magic-link rows that can no longer authenticate anyone.
+ * Runs on the monthly cron so the tables do not grow forever. */
+export async function purgeExpired(
+  db: D1Database,
+  now: Date,
+): Promise<{ sessions: number; magicLinks: number }> {
+  const iso = now.toISOString();
+  const sessions = await db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(iso).run();
+  const magicLinks = await db
+    .prepare('DELETE FROM magic_links WHERE used_at IS NOT NULL OR expires_at <= ?')
+    .bind(iso)
+    .run();
+  return { sessions: sessions.meta.changes ?? 0, magicLinks: magicLinks.meta.changes ?? 0 };
+}
