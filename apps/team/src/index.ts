@@ -7,7 +7,7 @@ import { billingRoutes } from './routes/billing';
 import { webhookRoutes } from './routes/webhooks';
 import { resendSender, type EmailSender } from './lib/email';
 import { sendMonthlyReports } from './lib/monthly';
-import { originGuard, requireAdmin, type AdminSession } from './lib/session';
+import { originGuard, purgeExpired, requireAdmin, type AdminSession } from './lib/session';
 import { getStripe, type StripeLike } from './lib/stripe';
 
 /** Injectable collaborators so tests run against fakes (no network in CI). */
@@ -61,8 +61,15 @@ function prodDeps(env: Env): AppDeps {
   };
 }
 
+/** Cron body: purge expired auth rows, then send the monthly reports. */
+export async function runScheduled(env: Env, deps: AppDeps): Promise<void> {
+  await purgeExpired(env.DB, deps.now());
+  await sendMonthlyReports(env, deps);
+}
+
 export default {
   fetch: (request: Request, env: Env) => createApp(prodDeps(env)).fetch(request, env),
-  // Monthly report on the 1st at 08:00 UTC (cron configured in wrangler.toml).
-  scheduled: (_event: ScheduledEvent, env: Env) => sendMonthlyReports(env, prodDeps(env)),
+  // Monthly report on the 1st at 08:00 UTC (cron configured in wrangler.toml),
+  // preceded by a purge of expired sessions and used or expired magic links.
+  scheduled: (_event: ScheduledEvent, env: Env) => runScheduled(env, prodDeps(env)),
 };
