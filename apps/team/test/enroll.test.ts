@@ -162,6 +162,18 @@ describe('POST /api/enroll', () => {
     expect(await response.json()).toEqual({ error: 'Payload too large' });
   });
 
+  it('stops reading an endless oversized body instead of buffering it', async () => {
+    const { app, e } = setup();
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(16_384).fill(120));
+      },
+    });
+    const response = await app.request('/api/enroll', { method: 'POST', body: endless }, e);
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: 'Payload too large' });
+  });
+
   it('rejects a label over 200 characters with 400', async () => {
     const { app, e } = setup();
     const response = await postJson(app, e, '/api/enroll', { token: 'x', label: 'y'.repeat(201) });

@@ -169,6 +169,18 @@ describe('POST /api/report', () => {
     expect(await response.json()).toEqual({ error: 'Payload too large' });
   });
 
+  it('stops reading an endless oversized body instead of buffering it', async () => {
+    const { app, e } = setup();
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(16_384).fill(120));
+      },
+    });
+    const response = await app.request('/api/report', { method: 'POST', body: endless }, e);
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: 'Payload too large' });
+  });
+
   it('rejects a wrong device key with 401', async () => {
     const { app, e } = setup();
     const { teamId } = await createTeamAndAdmin(e, 'owner@example.com');
