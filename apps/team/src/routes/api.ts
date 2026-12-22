@@ -3,6 +3,7 @@ import { FindingSchema, LocalSnapshotSchema } from '@watchdog/core';
 import { MAX_REPORT_BYTES, MAX_REPORT_ITEMS } from '../env';
 import type { AppEnv } from '../index';
 import { dispatchAlerts } from '../lib/alerts';
+import { readCappedBody } from '../lib/body';
 import { allowedDeviceIds } from '../lib/seats';
 import { hashToken, newToken } from '../lib/tokens';
 
@@ -22,8 +23,8 @@ apiRoutes.post('/api/enroll', async (c) => {
     return c.json({ error: 'Too many requests' }, 429);
   }
 
-  const raw = new Uint8Array(await c.req.arrayBuffer());
-  if (raw.byteLength > MAX_ENROLL_BYTES) {
+  const raw = await readCappedBody(c.req.raw, MAX_ENROLL_BYTES);
+  if (raw === null) {
     return c.json({ error: 'Payload too large' }, 413);
   }
 
@@ -85,8 +86,8 @@ apiRoutes.post('/api/enroll', async (c) => {
 });
 
 apiRoutes.post('/api/report', async (c) => {
-  const raw = new Uint8Array(await c.req.arrayBuffer());
-  if (raw.byteLength > MAX_REPORT_BYTES) {
+  const raw = await readCappedBody(c.req.raw, MAX_REPORT_BYTES);
+  if (raw === null) {
     return c.json({ error: 'Payload too large' }, 413);
   }
 
