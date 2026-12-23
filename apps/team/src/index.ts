@@ -46,6 +46,10 @@ export function createApp(deps: AppDeps) {
   app.route('/app', appRoutes);
   app.route('/app/billing', billingRoutes);
 
+  // Logout changes state with the session cookie, so it gets the same
+  // Origin guard as /app (a foreign page must not be able to log you out).
+  app.use('/logout', originGuard);
+
   app.route('/', webhookRoutes);
   app.route('/', apiRoutes);
   app.route('/', authRoutes);

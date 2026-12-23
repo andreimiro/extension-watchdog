@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../src/env';
 import { createApp, type AppDeps } from '../src/index';
-import { fakeEmail, fakeEnv, fakeFetch, fakeStripe, type FakeEmail } from './helpers';
+import { createTeamAndAdmin, fakeEmail, fakeEnv, fakeFetch, fakeStripe, type FakeEmail } from './helpers';
 
 const ORIGIN = 'https://team.watchdog.example';
 const TOKEN_RE = /token=([A-Za-z0-9_-]{43})/;
@@ -186,6 +186,44 @@ describe('app guard', () => {
     const response = await app.request('/app', undefined, e);
     expect(response.status).toBe(302);
     expect(response.headers.get('Location')).toBe('/login');
+  });
+});
+
+describe('logout guard', () => {
+  it('blocks a POST /logout with a foreign Origin and keeps the session', async () => {
+    const { app, e } = setup();
+    const { sessionToken } = await createTeamAndAdmin(e, 'owner@example.com');
+
+    const response = await app.request(
+      '/logout',
+      {
+        method: 'POST',
+        headers: { Cookie: `wd_session=${sessionToken}`, Origin: 'https://evil.example' },
+      },
+      e,
+    );
+    expect(response.status).toBe(403);
+    const row = await e.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>();
+    expect(row!.n).toBe(1);
+  });
+
+  it('logs out with the dashboard Origin', async () => {
+    const { app, e } = setup();
+    const { sessionToken } = await createTeamAndAdmin(e, 'owner@example.com');
+
+    const response = await app.request(
+      '/logout',
+      {
+        method: 'POST',
+        headers: { Cookie: `wd_session=${sessionToken}`, Origin: ORIGIN },
+      },
+      e,
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('/login');
+    expect(response.headers.get('Set-Cookie')).toContain('wd_session=');
+    const row = await e.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>();
+    expect(row!.n).toBe(0);
   });
 });
 
